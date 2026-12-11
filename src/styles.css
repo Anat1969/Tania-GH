@@ -76,7 +76,7 @@ textarea.field { resize: vertical; display: block; }
 
 /* הנרות */
 .sky { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 16px 14px; }
-.quarter { display: flex; flex-direction: column; flex: 1 1 0; min-width: 4.6em; }
+.quarter { display: flex; flex-direction: column; flex: 1 1 0; min-width: 5.4em; }
 .houses { height: clamp(96px, 36vh, 340px); display: flex; align-items: flex-end; gap: 3px; padding-top: 16px; border-bottom: 3px solid var(--g); }
 .house { flex: 1 1 0; min-width: 5px; background: var(--wall); position: relative; display: block; text-decoration: none; transition: background .2s, transform .15s; }
 .house i { position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); width: 1px; height: 4px; background: var(--ink-mute); transition: background .3s, height .3s, width .3s; }
