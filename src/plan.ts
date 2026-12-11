@@ -1,0 +1,49 @@
+import { PARTS, GATES, type PartId } from './data/book'
+import { ORDER } from './lib'
+import type { Note } from './cloud'
+
+export type Pace = 'day' | 'three' | 'week'
+export type PlanCfg = { start: string; pace: Pace }
+export const PACES: Record<Pace, { name: string; hint: string }> = {
+  day: { name: 'פרק ביום', hint: 'שישה ימים בשבוע, בלי שבת' },
+  three: { name: 'שלושה בשבוע', hint: 'ראשון, שלישי וחמישי' },
+  week: { name: 'פרק בשבוע', hint: 'ביום שבו מתחילים' },
+}
+export const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+export const day0 = (s: string) => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d) }
+export const defaultPlan = (): PlanCfg => ({ start: iso(new Date()), pace: 'three' })
+
+export function getPlan(notes: Note[]): PlanCfg | null {
+  const n = [...notes].reverse().find((x) => x.kind === 'plan')
+  try { const c = n && JSON.parse(n.body); return c && /^\d{4}-\d{2}-\d{2}$/.test(c.start) && c.pace in PACES ? c : null } catch { return null }
+}
+
+export type Slot = { p: PartId; n: number; date: Date }
+export function schedule(cfg: PlanCfg): Slot[] {
+  const d = day0(cfg.start), wd = d.getDay(), out: Slot[] = []
+  const ok = (x: number) => (cfg.pace === 'day' ? x !== 6 : cfg.pace === 'three' ? x === 0 || x === 2 || x === 4 : x === wd)
+  for (const r of ORDER) {
+    while (!ok(d.getDay())) d.setDate(d.getDate() + 1)
+    out.push({ ...r, date: new Date(d) })
+    d.setDate(d.getDate() + 1)
+  }
+  return out
+}
+
+export type Segment = { name: string; line: string; slots: Slot[]; from: Date; to: Date; table: Date }
+export function segments(slots: Slot[]): Segment[] {
+  const defs = [
+    ...GATES.map((g) => ({ name: g.name, line: g.line, f: (s: Slot) => s.p === 'la' && s.n >= g.from && s.n <= g.to })),
+    ...PARTS.filter((p) => p.id !== 'la').map((p) => ({ name: p.name, line: p.about, f: (s: Slot) => s.p === p.id })),
+  ]
+  return defs.map((d) => {
+    const ss = slots.filter(d.f), to = ss[ss.length - 1].date, table = new Date(to)
+    while (table.getDay() !== 6) table.setDate(table.getDate() + 1) // the gathering: the Saturday night that closes the gate
+    return { name: d.name, line: d.line, slots: ss, from: ss[0].date, to, table }
+  })
+}
+
+export function today(slots: Slot[]): Slot {
+  const t = day0(iso(new Date())).getTime()
+  return [...slots].reverse().find((s) => s.date.getTime() <= t) ?? slots[0]
+}

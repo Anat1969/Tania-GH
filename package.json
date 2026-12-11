@@ -1,0 +1,15 @@
+{
+  "name": "tania-gh",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "data": "node scripts/fetch-tanya.mjs && node scripts/build-index.mjs",
+    "verify": "node scripts/verify.mjs",
+    "build": "node scripts/build-index.mjs && node scripts/verify.mjs && tsc --noEmit && vite build",
+    "preview": "vite preview --port 4173"
+  },
+  "dependencies": { "react": "^18.3.1", "react-dom": "^18.3.1" },
+  "devDependencies": { "@types/react": "^18.3.12", "@types/react-dom": "^18.3.1", "@vitejs/plugin-react": "^4.3.4", "typescript": "^5.6.3", "vite": "^5.4.11" }
+}

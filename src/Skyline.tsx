@@ -1,0 +1,51 @@
+// The small city (Tanya, chapter 9: "the body is called a small city"). Every chapter is a house.
+// Height is the real length of the chapter. A lit window says it was learned; a flame says it was lived.
+import { PARTS, GATES, heNum, type PartId } from './data/book'
+import { INDEX, href, key, label, title } from './lib'
+import { has, type Note } from './cloud'
+
+type Props = {
+  notes: Note[]
+  parts?: PartId[]
+  heat?: (p: PartId, n: number) => number | null // 0..1 lights a house by strength instead of by state
+  current?: string
+  showcase?: boolean
+  onPick?: (p: PartId, n: number) => void
+}
+const MAXW = Math.max(...Object.values(INDEX).flat().map((x) => x.w))
+
+export function Skyline({ notes, parts, heat, current, showcase, onPick }: Props) {
+  const list = PARTS.filter((p) => !parts || parts.includes(p.id))
+  let order = 0
+  const beacon = showcase && !notes.some((x) => x.kind === 'learned' || x.kind === 'lived')
+  return (
+    <div className={`sky${showcase ? ' showcase' : ''}`}>
+      {list.map((p) => {
+        const groups = p.id === 'la' ? GATES.map((g) => ({ name: g.name.replace('שער ', ''), from: g.from, to: g.to })) : [{ name: p.name, from: 1, to: p.n }]
+        return groups.map((g) => (
+          <div className="quarter" key={p.id + g.from} style={{ flexGrow: g.to - g.from + 1 }}>
+            <div className="houses">
+              {Array.from({ length: g.to - g.from + 1 }, (_, i) => {
+                const n = g.from + i, id = key(p.id, n), x = INDEX[p.id][n - 1]
+                const h = 22 + 78 * Math.sqrt(x.w / MAXW)
+                const lived = has(notes, id, 'lived'), learned = has(notes, id, 'learned')
+                const s = heat ? heat(p.id, n) : null
+                const cls = heat ? (s === null ? 'off' : s < 0 ? 'ref' : 'heat') : lived ? 'lived' : learned ? 'learned' : showcase ? (beacon && p.id === 'la' && n === 1 ? 'demo beacon' : 'demo') : ''
+                return (
+                  <a key={n} href={href(p.id, n)} className={`house ${cls}${current === id ? ' here' : ''}`}
+                    style={{ height: `${h}%`, ['--s' as string]: s === null ? 0 : Math.abs(s), ['--i' as string]: order++ }}
+                    onClick={onPick ? (e) => { e.preventDefault(); onPick(p.id, n) } : undefined}
+                    title={`${label(p.id, n)} · ${title(p.id, n)}`} aria-label={`${label(p.id, n)}: ${title(p.id, n)}`}>
+                    <i />
+                    {!showcase && <span className="hn">{heNum(n).replace(/['"]/g, '')}</span>}
+                  </a>
+                )
+              })}
+            </div>
+            {!showcase && <div className="qname">{g.name}</div>}
+          </div>
+        ))
+      })}
+    </div>
+  )
+}
