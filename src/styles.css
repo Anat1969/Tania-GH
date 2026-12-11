@@ -177,6 +177,10 @@ textarea.field { resize: vertical; display: block; }
 .rel a { text-decoration: none; } .rel a:hover { text-decoration: underline; }
 .rel.wide { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 4px 20px; }
 
+/* פרשנות מיד אחרי הפרק: אות דקה, כי אינה מקור */
+.comm { margin-top: 28px; padding: 18px 20px; background: #F3F5F8; border-inline-start: 3px solid var(--ink); display: grid; gap: 10px; }
+.comm h2 { font-size: clamp(18px, 1.5vw, 22px); } .comm p { font-weight: 300; font-size: 16px; line-height: 1.7; } .comm .day { color: #7A4703; }
+
 /* וי קטן ושקוף: חיוור = עוד לא, תכלת = נלמד, ענבר = נחווה */
 .chk { font: inherit; border: 0; background: none; padding: 3px; margin-inline-start: 6px; cursor: pointer; color: var(--ink); opacity: .2; display: inline-grid; place-items: center; vertical-align: middle; transition: opacity .15s, color .15s, transform .15s; }
 .chk:hover { opacity: .6; transform: scale(1.15); } .chk:focus-visible { outline: 2px solid var(--tchelet); opacity: .7; }

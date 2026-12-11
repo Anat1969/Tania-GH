@@ -72,7 +72,17 @@ Deno.serve(async (req) => {
   if (!label || text.length < 200) return json({ error: 'חסר נוסח הפרק' }, 400)
   const notes = (Array.isArray(b.notes) ? b.notes : []).slice(-8).map((x) => ({ who: s((x as Record<string, unknown>).who, 12), kind: s((x as Record<string, unknown>).kind, 10), body: s((x as Record<string, unknown>).body, 600) })).filter((x) => x.body)
 
-  const user = `${label} בתניא (${title}). נוסח הפרק${text.length >= 9000 ? ' (תחילתו)' : ''}:
+  const commentary = b.mode === 'commentary'
+  const user = commentary ? `${label} בתניא (${title}). נוסח הפרק${text.length >= 9000 ? ' (תחילתו)' : ''}:
+<<<
+${text}
+>>>
+כתוב פרשנות קצרה ללומדת, שתופיע מיד אחרי הפרק. כאן מותר עד 4 משפטים בשדה reply.
+- insight: הטענה המרכזית של הפרק, במשפט אחד של עד 14 מילים.
+- reply: המהלך של הפרק, 3 עד 4 משפטים: מאיפה הוא יוצא, מה הוא מחדש, ולאן הוא מגיע. רק מה שכתוב בנוסח.
+- quote: המשפט בנוסח שנושא את החידוש, מדויק ורצוף.
+- question: הקושי שהפרק בא לפתור, במשפט אחד.
+- practice: מה הפרק מבקש ביום רגיל, במשפט אחד.` : `${label} בתניא (${title}). נוסח הפרק${text.length >= 9000 ? ' (תחילתו)' : ''}:
 <<<
 ${text}
 >>>
@@ -91,7 +101,7 @@ ${notes.length ? `מה שנאמר עד עכשיו ליד השולחן:\n${notes.
     try {
       const out = await run(key, user)
       if (!out?.insight) throw new Error('תשובה חסרה')
-      return json({ insight: s(out.insight, 160), reply: s(out.reply, 500), quote: s(out.quote, 260), question: s(out.question, 300), practice: s(out.practice, 400), by: name })
+      return json({ insight: s(out.insight, 160), reply: s(out.reply, commentary ? 900 : 500), quote: s(out.quote, 260), question: s(out.question, 300), practice: s(out.practice, 400), by: name })
     } catch (err) {
       const status = (err as { status?: number }).status
       errors.push(status ? `${name} ${status}` : `${name}: ${String((err as Error).message ?? err)}`)

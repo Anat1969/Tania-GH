@@ -1,7 +1,7 @@
 // Literal verification. Every anchor phrase written for a chapter must appear in the chapter's own text.
 // Writes src/data/evidence.json: for each chapter, the paragraph and the sentence where the anchor was found.
 // Exit code 1 when an anchor is missing, so a summary that leans on a phrase the chapter lacks cannot ship.
-import { readFileSync, writeFileSync } from 'node:fs'
+import { readFileSync, writeFileSync, existsSync } from 'node:fs'
 import { plain } from './lib.mjs'
 const src = readFileSync('src/data/book.ts', 'utf8')
 const rows = [...src.matchAll(/\{ t: '((?:[^'\\]|\\.)*)'.*?k: \[(.*?)\] \}/g)].map((m) => ({ t: m[1], k: [...m[2].matchAll(/'((?:[^'\\]|\\.)*)'/g)].map((x) => x[1]) }))
@@ -27,4 +27,19 @@ const evidence = rows.map((row, i) => {
 })
 writeFileSync('src/data/evidence.json', JSON.stringify(evidence))
 console.log(`אימות מילולי: ${evidence.flat().length} עוגנים נמצאו ב-${rows.length} פרקים, ${missing} חסרים`)
+
+// Commentary quotes: each one must still be found, word for word, in its own chapter.
+if (existsSync('src/data/commentary.json')) {
+  const { findQuote } = await import('./commentary.mjs')
+  const comm = JSON.parse(readFileSync('src/data/commentary.json', 'utf8')), texts = {}
+  let q = 0
+  for (const [id, c] of Object.entries(comm)) {
+    if (!c.quote) continue
+    const [p, n] = id.split(':')
+    texts[p] ??= JSON.parse(readFileSync(`public/data/${p}.json`, 'utf8')).chapters
+    if (findQuote(plain(texts[p][n - 1].join('\n')), c.quote)) q++
+    else { missing++; console.error(`פרשנות ${id}: הציטוט לא נמצא בנוסח`) }
+  }
+  console.log(`פרשנות: ${Object.keys(comm).length} יחידות, ${q} ציטוטים אומתו`)
+}
 if (missing) process.exit(1)

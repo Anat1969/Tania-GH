@@ -1,6 +1,9 @@
 import { useEffect, useMemo, useState } from 'react'
 import { PARTS, LA, gateOf, type PartId } from '../data/book'
 import { Icon } from '../Icon'
+import COMM from '../data/commentary.json'
+
+type Comm = { lead: string; body: string; quote: string; hard: string; day: string; part: boolean }
 import { INDEX, ORDER, href, key, label, plain, title, useChapter } from '../lib'
 import { add, askBina, del, has, useCloud, SEATS, type Note, type Seat } from '../cloud'
 import { evidence as findEvidence, pointedBy, related, topConcepts, vec, type Link } from '../connect'
@@ -51,6 +54,7 @@ function PerekIn({ p, n }: { p: PartId; n: number }) {
           </div>
           {text === null ? <p className="sub">טוען את הנוסח</p> : text === 'error' ? <p className="problem">הנוסח לא נטען. נסי לרענן.</p>
             : text.map((t, j) => <p key={j} id={`par-${j}`} className="src" dangerouslySetInnerHTML={{ __html: nikud ? t : plain(t.replace(/<\/?b>/g, '§')).replace(/§([^§]*)§/g, '<b>$1</b>') }} />)}
+          {Array.isArray(text) && <Commentary c={(COMM as Record<string, Comm>)[id]} unit={P.unit} />}
           <p className="credit">הנוסח: מהדורת קה"ת (Kehot Publication Society), דרך ספריא, ברישיון CC-BY-NC.</p>
         </article>
         <aside className="side">
@@ -113,6 +117,21 @@ function Table({ id, p, n, notes, seat, text }: { id: string; p: PartId; n: numb
       </div>
       {err && <p className="problem">{err}</p>}
     </div>
+  )
+}
+
+function Commentary({ c, unit }: { c?: Comm; unit: string }) {
+  if (!c) return null
+  return (
+    <section className="comm" aria-label="פרשנות">
+      <div className="label">פרשנות · מיד אחרי ה{unit} <span className="tag interp">פרשנות של מודל, לא מקור</span></div>
+      <h2><Rich t={c.lead} /></h2>
+      <p><Rich t={c.body} /></p>
+      {c.quote && <p className="src small">"{c.quote}" <span className="tag fact">אומת בנוסח</span></p>}
+      <p><b>הקושי. </b><Rich t={c.hard} /></p>
+      <p className="day"><b>ביום רגיל. </b><Rich t={c.day} /></p>
+      {c.part && <p className="hint">ה{unit} ארוך, והפרשנות נכתבה על תחילתו בלבד.</p>}
+    </section>
   )
 }
 
