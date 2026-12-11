@@ -2,7 +2,7 @@ import { createRoot } from 'react-dom/client'
 import { useEffect } from 'react'
 import './styles.css'
 import { useRoute } from './lib'
-import { pull, setSeat, useCloud, SEATS, type Seat } from './cloud'
+import { pull, useCloud } from './cloud'
 import type { PartId } from './data/book'
 import { Cover } from './pages/Cover'
 import { Open } from './pages/Open'
@@ -13,7 +13,7 @@ import { Igrot } from './pages/Igrot'
 import { Sources } from './pages/Sources'
 
 declare const __SHA__: string
-const TABS = [['open', 'פתיחה'], ['city', 'העיר'], ['plan', 'תוכנית'], ['igrot', 'אגרות'], ['sources', 'מקורות']]
+const TABS = [['open', 'פתיחה'], ['city', 'הנרות'], ['plan', 'תוכנית'], ['igrot', 'אגרות'], ['sources', 'מקורות']]
 
 function App() {
   const r = useRoute()
@@ -32,9 +32,6 @@ function App() {
           <nav className="tabs" aria-label="ניווט">
             {TABS.map(([id, name]) => <a key={id} className="tab" href={`#/${id}`} aria-current={page === id || (id === 'city' && page === 'p') ? 'page' : undefined}>{name}</a>)}
           </nav>
-          <div className="who" role="group" aria-label="מי יושבת עכשיו ליד השולחן">
-            {(['anat', 'roni'] as Seat[]).map((s) => <button key={s} className="press seat" aria-pressed={seat === s} onClick={() => setSeat(s)} title={`אני ${SEATS[s].name}`}>{SEATS[s].name}</button>)}
-          </div>
           <ai-menu />
         </div>
       </header>

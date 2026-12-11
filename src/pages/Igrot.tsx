@@ -27,7 +27,7 @@ export function Igrot({ sel }: { sel?: string }) {
     <>
       <header className="head">
         <div className="label">מנוע הקשרים · מאגרת אל הפרקים</div>
-        <h1>{!top ? <>הדביקי אגרת, והעיר תאיר את <mark className="insight">הפרקים שהיא נשענת עליהם</mark>.</>
+        <h1>{!top ? <>הדביקי אגרת, והנרות יאירו את <mark className="insight">הפרקים שהיא נשענת עליהם</mark>.</>
           : top.explicit ? <>{mine ? 'האגרת' : label('ik', n)} מפנה במפורש אל <mark className="insight">{label(top.p, top.n)}</mark>{nExp > 1 && <>, ועוד <b className="num">{nExp - 1}</b></>}.</>
             : <>{mine ? 'האגרת' : label('ik', n)} הכי קרובה אל <mark className="insight">{label(top.p, top.n)}</mark>: {top.shared.map((c) => c.name).join(', ')}.</>}</h1>
         <p className="sub">הפניה מפורשת נמצאה בנוסח עצמו. קרבה מחושבת היא ספירה של מושגים משותפים, והיא השערה לעיון.</p>

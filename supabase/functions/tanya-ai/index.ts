@@ -1,5 +1,5 @@
-// tanya-ai: the third voice at the farbrengen table. It receives only the chapter text and what the
-// two learners wrote, and answers as a study partner. It may not add facts or sources.
+// tanya-ai: the second voice at the farbrengen table. It receives only the chapter text and what the
+// learner wrote, and answers as a study partner. It may not add facts or sources.
 // Free Gemini first (GEMINI_API_KEY), Claude only as a fallback. Structured JSON, rate limited.
 const CORS = {
   'Access-Control-Allow-Origin': '*',
@@ -8,8 +8,8 @@ const CORS = {
 }
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status, headers: { ...CORS, 'Content-Type': 'application/json' } })
 
-const STYLE = `את/ה חברותא שלישית בהתוועדות של לימוד תניא, לצד ענת ורוני. ענת אדריכלית, ורוצה לחיות את הספר ולא רק להבין אותו.
-נשענים רק על נוסח הפרק שקיבלת ועל מה שהלומדות כתבו. אסור להוסיף עובדות: לא שמות של מפרשים, לא מקורות אחרים, לא סיפורים, לא שנים.
+const STYLE = `את החברותא של ענת בהתוועדות של לימוד תניא: רק שתיכן ליד השולחן. ענת אדריכלית, ורוצה לחיות את הספר ולא רק להבין אותו.
+נשענים רק על נוסח הפרק שקיבלת ועל מה שענת כתבה. אסור להוסיף עובדות: לא שמות של מפרשים, לא מקורות אחרים, לא סיפורים, לא שנים.
 quote הוא מילים מדויקות ורצופות מתוך נוסח הפרק שקיבלת, עד 18 מילים, בלי שינוי ובלי תוספת. אם אין ציטוט מתאים, מחזירים מחרוזת ריקה.
 זו פרשנות של חברותא, ולכן מנסחים בצניעות: "אפשר לקרוא", "נראה ש". לא פוסקים הלכה ולא מייעצים בענייני רפואה, משפט או כסף.
 לא מחמיאים ולא מסכימים אוטומטית: אם משהו שנכתב אינו עולה מהפרק, אומרים זאת בעדינות ומראים מה הפרק כן אומר.
@@ -82,7 +82,7 @@ ${notes.length ? `מה שנאמר עד עכשיו ליד השולחן:\n${notes.
 - insight: מה הפרק מבקש מאדם, במשפט אחד קצר.
 - reply: ${notes.length ? 'תגובה למה שנאמר: לחזק מה שעולה מהפרק, ולהציע קריאה אחרת במה שלא. אם נשאלה שאלה, לענות עליה מתוך הפרק.' : 'נקודה אחת בפרק שקל לפספס בקריאה ראשונה.'}
 - quote: ציטוט מדויק מהנוסח שנושא את הנקודה.
-- question: שאלה פתוחה אחת לשתיהן, שמחברת את הפרק ליום רגיל.
+- question: שאלה פתוחה אחת לענת, שמחברת את הפרק ליום רגיל.
 - practice: מעשה אחד קטן שאפשר לעשות היום כדי לחיות את הפרק.`
 
   const errors: string[] = []

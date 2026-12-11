@@ -9,6 +9,7 @@ const ok = (c, m) => { if (!c) { console.error('נכשל:', m); process.exitCode
   const p = await b.newPage({ viewport: { width: 1440, height: 900 } })
   await p.route('https://appofapp-gh.vercel.app/**', (r) => r.abort())
   if (process.env.OFFLINE_CLOUD) await p.route('https://*.supabase.co/**', (r) => r.abort())
+  await p.route('**/functions/v1/tanya-ai', (r) => r.fulfill({ contentType: 'application/json', body: JSON.stringify({ insight: 'תשובת בדיקה', reply: 'תגובה', quote: '', question: '', practice: '', by: 'test' }) }))
   const shot = async (n) => SHOTS && p.screenshot({ path: `${SHOTS}/${n}.png` })
 
   await p.goto(`${URL}/#/p/la/32`); await p.waitForSelector('p.src')
@@ -18,7 +19,10 @@ const ok = (c, m) => { if (!c) { console.error('נכשל:', m); process.exitCode
   await p.getByRole('button', { name: 'חייתי את זה' }).click()
   await p.getByLabel('הדברים שלי לשולחן').fill('בדיקה: כולם אחים, ואב אחד לכולם.')
   await p.getByRole('button', { name: 'לומר', exact: true }).click()
-  ok((await p.locator('.say').count()) === 1, 'דברים נוספו לשולחן')
+  await p.waitForSelector('.say.bina')
+  ok((await p.locator('.say.anat').count()) === 1, 'דברים נוספו לשולחן')
+  ok((await p.locator('.say.bina').count()) === 1, 'הבינה עונה לבד אחרי שענת כותבת')
+  ok((await p.getByText('רוני').count()) === 0, 'אין רוני: שולחן של שתיים')
   await p.getByRole('button', { name: /^"/ }).first().click(); await p.waitForTimeout(400)
   ok((await p.locator('p.src.flash').count()) === 1, 'עוגן מראה את מקומו בנוסח')
   await p.getByRole('tab', { name: 'קשרים' }).click()
@@ -27,7 +31,7 @@ const ok = (c, m) => { if (!c) { console.error('נכשל:', m); process.exitCode
   ok(true, 'ראיה מהנוסח נפתחת'); await shot('perek-links')
 
   await p.goto(`${URL}/#/city`); await p.waitForSelector('.house.lived')
-  ok((await p.locator('.house.lived').count()) === 1, 'הבית נדלק בעיר'); await shot('city-lit')
+  ok((await p.locator('.house.lived').count()) === 1, 'הנר בוער במפה'); await shot('city-lit')
   await p.selectOption('#lens', 'simcha'); await p.waitForTimeout(200)
   ok((await p.locator('.house.heat').count()) > 5 && (await p.locator('h1').innerText()).includes('שמחה'), 'עדשת מושג וכותרת מחושבת'); await shot('city-lens')
 
@@ -39,7 +43,7 @@ const ok = (c, m) => { if (!c) { console.error('נכשל:', m); process.exitCode
   await p.waitForTimeout(300)
   const h = await p.locator('h1').innerText()
   ok(h.includes('מפנה במפורש') && (await p.locator('.rel li.explicit').count()) >= 2, `הפניות מפורשות באגרת מודבקת (${h})`)
-  ok((await p.locator('.house.ref').count()) >= 2, 'העיר מאירה את הפרקים שהאגרת מפנה אליהם'); await shot('igrot-mine')
+  ok((await p.locator('.house.ref').count()) >= 2, 'הנרות מאירים את הפרקים שהאגרת מפנה אליהם'); await shot('igrot-mine')
 
   await p.goto(`${URL}/#/`); await p.waitForTimeout(3200)
   ok((await p.locator('.cover-words h1').count()) === 1, 'כריכה חלופית כשהרכיב המשותף לא נטען')

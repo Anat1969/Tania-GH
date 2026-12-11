@@ -7,8 +7,8 @@ import { Skyline } from '../Skyline'
 
 const ANCHORS = (evidence as unknown[][]).flat().length
 const MAP = [
-  ['העיר', '#/city', 'שכל', 'כל הספר במבט אחד: מה נלמד, מה נחיה, ואיפה מדובר על מה.'],
-  ['פרק', '', 'שכל ולב', 'הנוסח, שולחן ההתוועדות של שלושה, והמעשה של היום.'],
+  ['הנרות', '#/city', 'שכל', 'כל הספר במבט אחד: איזה נר דולק, איזה בוער, ואיפה מדובר על מה.'],
+  ['פרק', '', 'שכל ולב', 'הנוסח, שולחן ההתוועדות שלך ושל הבינה, והמעשה של היום.'],
   ['תוכנית', '#/plan', 'סדר', 'קצב, תאריכים, והתוועדות שסוגרת כל שער.'],
   ['אגרות', '#/igrot', 'גילוי', 'מאגרת אל הפרקים שהיא נשענת עליהם, עם ראיה מהטקסט.'],
   ['מקורות', '#/sources', 'אמון', 'מאיפה הנוסח, מה פרשנות, ואיך זה נבדק.'],
@@ -29,8 +29,8 @@ export function Open() {
         <h1>לא לקרוא את התניא. <mark className="insight">לגור בו.</mark></h1>
         <div className="psi">
           <p className="problem"><b>הבעיה.</b> לומדים פרק, מבינים אותו, ושוכחים עד מחר.</p>
-          <p className="solution"><b>הפתרון.</b> כל פרק נסגר בשיחה של שלושה ובמעשה אחד קטן.</p>
-          <p className="idea"><b>התובנה.</b> חלון נדלק כשלומדים. בית מתחמם רק כשחיים בו.</p>
+          <p className="solution"><b>הפתרון.</b> כל פרק נסגר בשיחה של שתיים ובמעשה אחד קטן.</p>
+          <p className="idea"><b>התובנה.</b> פתילה נדלקת כשלומדים. להבה עולה רק כשחיים.</p>
         </div>
       </header>
       <div className="golden">
@@ -45,8 +45,8 @@ export function Open() {
           </div>
           <ol className="moves">
             <li><b>ללמוד.</b> הנוסח המלא, עם משפט אחד שאומר על מה הפרק.</li>
-            <li><b>להתוועד.</b> ענת, רוני והבינה כותבים על אותו פרק, וכל אחד רואה את השני.</li>
-            <li><b>לחיות.</b> מעשה אחד קטן להיום. מסמנים כשהוא נעשה, והבית נדלק.</li>
+            <li><b>להתוועד.</b> את כותבת או שואלת, והבינה עונה מיד, רק מתוך נוסח הפרק.</li>
+            <li><b>לחיות.</b> מעשה אחד קטן להיום. מסמנים כשהוא נעשה, והנר בוער.</li>
           </ol>
         </section>
         <aside className="side">
@@ -54,7 +54,7 @@ export function Open() {
             <div><span className="num big">{TOTAL}</span><span>פרקים, אגרות וסימנים בחמישה חלקים</span></div>
             <div><span className="num big">{WORDS.toLocaleString('en-US')}</span><span>מילים בנוסח, לפי ספירה</span></div>
             <div><span className="num big">{ANCHORS}</span><span>ביטויים מהתקצירים שאומתו מילולית בנוסח</span></div>
-            <div><span className="num big"><em className="c-learned">{learned}</em> · <em className="c-lived">{lived}</em></span><span>נלמדו · נחיו, של שלושתנו יחד</span></div>
+            <div><span className="num big"><em className="c-learned">{learned}</em> · <em className="c-lived">{lived}</em></span><span>נלמדו · נחיו</span></div>
           </div>
           <div className="label">כל דף והתפקיד שלו</div>
           <ul className="pagemap">
@@ -63,7 +63,7 @@ export function Open() {
         </aside>
       </div>
       <section className="strip">
-        <div className="label">העיר שלנו היום: כל בית הוא פרק, וגובהו כאורך הפרק. <a href="#/city">למפה המלאה</a></div>
+        <div className="label">הנרות היום: כל נר הוא פרק, וגובהו כאורך הפרק. <a href="#/city">למפה המלאה</a></div>
         <Skyline notes={notes} current={`${next.p}:${next.n}`} />
       </section>
     </>

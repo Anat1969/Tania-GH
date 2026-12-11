@@ -19,7 +19,7 @@ export function Plan() {
   return (
     <>
       <header className="head">
-        <div className="label">תוכנית הלימוד · {saved ? 'נשמרה, משותפת לשלושתנו' : 'הצעה. שינוי אחד ישמור אותה'}</div>
+        <div className="label">תוכנית הלימוד · {saved ? 'נשמרה' : 'הצעה. שינוי אחד ישמור אותה'}</div>
         <h1>בקצב הזה מסיימים את ליקוטי אמרים ב-<mark className="insight num">{fmtDate(laEnd)}</mark>, ואת הספר כולו אחרי <b className="num">{weeks}</b> שבועות.</h1>
         <p className="sub"><b className="num">{TOTAL}</b> יחידות לימוד ו-<b className="num">{segs.length}</b> התוועדויות: אחת במוצאי השבת שסוגרת כל שער.</p>
       </header>

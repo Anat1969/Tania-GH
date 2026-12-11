@@ -21,9 +21,9 @@ export function Cover() {
       <div className="cover-words">
         <div className="label">ללמוד · להתוועד · לחיות</div>
         <h1>לחיות תניא</h1>
-        <p className="haiku">עיר קטנה בלילה<br />חלון אחד נדלק בה<br />והרחוב נראה</p>
+        <p className="haiku">פתילה ושמן<br />פרק אחד נדלק בי<br />והחדר נראה</p>
         <p><strong>החזון.</strong> ללמוד תניא עד שהוא נהיה דרך חיים, ולא רק ספר.</p>
-        <p><strong>המטרה.</strong> 118 פרקים, שלושה קולות ליד שולחן אחד, ומעשה אחד קטן בכל יום.</p>
+        <p><strong>המטרה.</strong> 118 פרקים, שני קולות ליד שולחן אחד, ומעשה אחד קטן בכל יום.</p>
         <a className="press btn is-on" href="#/open">פתיחה</a>
       </div>
     </div>

@@ -6,24 +6,23 @@ const BASE = 'https://ktqmwpbzcnzkhjskqisy.supabase.co'
 const KEY = 'sb_publishable_IkreG7naPa1h-d4kGp1gpA_sLU4tg5q'
 const H = { apikey: KEY, Authorization: `Bearer ${KEY}`, 'Content-Type': 'application/json' }
 
-export type Seat = 'anat' | 'roni' | 'bina'
+export type Seat = 'anat' | 'bina'
 export type Kind = 'note' | 'question' | 'learned' | 'lived' | 'ai' | 'plan' | 'letter'
 export type Note = { id: string; ref: string; seat: Seat; kind: Kind; body: string; created_at: string; pending?: boolean }
 type Op = { op: 'add'; tmp: string; ref: string; seat: Seat; kind: Kind; body: string } | { op: 'del'; id: string }
 type State = { notes: Note[]; cloud: 'loading' | 'ok' | 'local'; seat: Seat }
 
-export const SEATS: Record<Seat, { name: string; mark: string }> = { anat: { name: 'ענת', mark: 'ע' }, roni: { name: 'רוני', mark: 'ר' }, bina: { name: 'הבינה', mark: 'ב' } }
+export const SEATS: Record<Seat, { name: string; mark: string }> = { anat: { name: 'ענת', mark: 'ע' }, bina: { name: 'הבינה', mark: 'ב' } }
 
 const ls = <T,>(k: string, d: T): T => { try { return JSON.parse(localStorage.getItem(k) ?? '') as T } catch { return d } }
 const save = (k: string, v: unknown) => { try { localStorage.setItem(k, JSON.stringify(v)) } catch { /* private mode */ } }
 
-let state: State = { notes: ls<Note[]>('tanya.notes', []), cloud: 'loading', seat: ls<Seat>('tanya.seat', 'anat') }
+let state: State = { notes: ls<Note[]>('tanya.notes', []), cloud: 'loading', seat: 'anat' }
 let queue = ls<Op[]>('tanya.queue', [])
 const subs = new Set<() => void>()
 const set = (patch: Partial<State>) => { state = { ...state, ...patch }; save('tanya.notes', state.notes); save('tanya.queue', queue); subs.forEach((f) => f()) }
 
 export const useCloud = () => useSyncExternalStore((f) => { subs.add(f); return () => subs.delete(f) }, () => state)
-export const setSeat = (seat: Seat) => { save('tanya.seat', seat); set({ seat }) }
 
 let busy = false
 async function flush() {
@@ -53,7 +52,8 @@ export async function pull() {
     if (queue.length) return
     const r = await fetch(`${BASE}/rest/v1/tanya_notes?select=id,ref,seat,kind,body,created_at&deleted_at=is.null&order=created_at.asc&limit=5000`, { headers: H })
     if (!r.ok) throw new Error(String(r.status))
-    set({ notes: await r.json(), cloud: 'ok' })
+    const rows = (await r.json()) as Note[]
+    set({ notes: rows.filter((n) => n.seat in SEATS), cloud: 'ok' })
   } catch { set({ cloud: 'local' }) }
 }
 

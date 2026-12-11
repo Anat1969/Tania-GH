@@ -17,19 +17,19 @@ export function City() {
   const c = CONCEPTS.find((x) => x.id === lens)
   const dens = (p: PartId, n: number) => ((INDEX[p][n - 1].c[lens] || 0) / INDEX[p][n - 1].w) * 1000
   const max = c ? Math.max(...ORDER.map((r) => dens(r.p, r.n))) : 1
-  let line = learned === 0 ? <>העיר עוד חשוכה: <b className="num">{TOTAL}</b> חלונות מחכים לאור הראשון.</> : <>נדלקו <b className="num c-learned">{learned}</b> מתוך <b className="num">{TOTAL}</b> חלונות, וב-<b className="num c-lived">{lived}</b> מהם כבר גרים.</>
-  let subline = 'כל בית הוא פרק. גובה הבית: אורך הפרק בנוסח.'
+  let line = learned === 0 ? <>עוד חושך: <b className="num">{TOTAL}</b> נרות מחכים לאש הראשונה.</> : <>נדלקו <b className="num c-learned">{learned}</b> מתוך <b className="num">{TOTAL}</b> נרות, ו-<b className="num c-lived">{lived}</b> מהם כבר בוערים.</>
+  let subline = 'כל נר הוא פרק. גובה הנר: אורך הפרק בנוסח.'
   if (c) {
     const tot = ORDER.reduce((a, r) => a + (INDEX[r.p][r.n - 1].c[lens] || 0), 0)
     const z = zones.map((z) => { const rs = ORDER.filter((r) => z.f(r.p, r.n)); const n = rs.reduce((a, r) => a + (INDEX[r.p][r.n - 1].c[lens] || 0), 0); return { name: z.name, n, d: n / rs.reduce((a, r) => a + INDEX[r.p][r.n - 1].w, 0) } }).sort((a, b) => b.d - a.d)[0]
     line = <><mark className="insight">{c.name}</mark> הכי צפוף ב{z.name}: <b className="num">{z.n}</b> מתוך <b className="num">{tot}</b> האזכורים בספר.</>
-    subline = 'ספירה של צורות המילה בנוסח. בית כהה יותר: המושג חוזר בו יותר, ביחס לאורכו.'
+    subline = 'ספירה של צורות המילה בנוסח. נר כהה יותר: המושג חוזר בו יותר, ביחס לאורכו.'
   }
   const x = INDEX[pick.p][pick.n - 1]
   return (
     <>
       <header className="head">
-        <div className="label">העיר הקטנה · מפת הספר</div>
+        <div className="label">נר לכל פרק · מפת הספר</div>
         <h1>{line}</h1>
         <p className="sub">{subline}</p>
       </header>
@@ -39,7 +39,7 @@ export function City() {
           <option value="">מה למדנו וחיינו</option>
           {['נפש', 'עבודה', 'אלוקות'].map((g) => <optgroup key={g} label={g}>{CONCEPTS.filter((k) => k.g === g).map((k) => <option key={k.id} value={k.id}>{k.name}</option>)}</optgroup>)}
         </select>
-        {!c && <span className="legend"><i className="k learned" />נלמד<i className="k lived" />נחיה<i className="k here" />הבית שנבחר</span>}
+        {!c && <span className="legend"><i className="k learned" />נלמד<i className="k lived" />נחיה<i className="k here" />הנר שנבחר</span>}
       </div>
       <div className="city-wrap">
         <Skyline notes={notes} current={`${pick.p}:${pick.n}`} onPick={(p, n) => setPick({ p, n })} heat={c ? (p, n) => { const d = dens(p, n); return d ? 0.15 + 0.85 * (d / max) : null } : undefined} />

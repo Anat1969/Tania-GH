@@ -11,7 +11,7 @@ const jump = (i: number) => { const el = document.getElementById(`par-${i}`); if
 
 export function Perek({ p, n }: { p: PartId; n: number }) {
   const P = PARTS.find((x) => x.id === p) ?? PARTS[0]
-  if (P.id !== p || !(n >= 1 && n <= P.n)) return <p className="sub">הפרק לא נמצא. <a href="#/city">חזרה לעיר</a></p>
+  if (P.id !== p || !(n >= 1 && n <= P.n)) return <p className="sub">הפרק לא נמצא. <a href="#/city">חזרה לנרות</a></p>
   return <PerekIn p={p} n={n} />
 }
 
@@ -28,13 +28,12 @@ function PerekIn({ p, n }: { p: PartId; n: number }) {
   return (
     <>
       <header className="head">
-        <div className="crumbs"><a href="#/city">העיר</a> ‹ {P.name}{p === 'la' && <> ‹ {gateOf(n).name}</>}</div>
+        <div className="crumbs"><a href="#/city">הנרות</a> ‹ {P.name}{p === 'la' && <> ‹ {gateOf(n).name}</>}</div>
         <h1><span className="ref">{label(p, n)}</span>{title(p, n)}{p !== 'la' && '…'}</h1>
         {ch ? <p className="sub">{ch.s} <span className="tag interp">פרשנות</span></p> : <p className="sub">הכותרת היא מילות הפתיחה של {P.unit === 'פרק' ? 'הפרק' : 'ה' + P.unit}. <span className="tag fact">מקור</span></p>}
         <div className="row marks">
           <button className="press btn learned" aria-pressed={has(notes, id, 'learned', seat)} onClick={() => add(id, 'learned')}>למדתי</button>
           <button className="press btn lived" aria-pressed={has(notes, id, 'lived', seat)} onClick={() => add(id, 'lived')}>חייתי את זה</button>
-          <span className="whodid">{(['anat', 'roni'] as Seat[]).map((s) => <span key={s} className={`dotrow${has(notes, id, 'learned', s) ? ' l' : ''}${has(notes, id, 'lived', s) ? ' v' : ''}`}><i />{SEATS[s].name}</span>)}</span>
           <button className="press chip tomobile" onClick={() => document.querySelector('.side')?.scrollIntoView({ behavior: 'smooth' })}>לשולחן</button>
           <span className="grow" />
           {prev && <a className="press chip" href={href(prev.p, prev.n)}>הקודם</a>}
@@ -71,28 +70,28 @@ function Table({ id, p, n, notes, seat, text }: { id: string; p: PartId; n: numb
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
   const talk = notes.filter((x) => x.kind === 'note' || x.kind === 'question' || x.kind === 'ai')
-  const send = (kind: 'note' | 'question') => { if (!body.trim()) return; add(id, kind, body.trim().slice(0, 4000)); setBody('') }
-  const bina = async () => {
-    if (!text) return
+  const send = (kind: 'note' | 'question') => { const b = body.trim().slice(0, 4000); if (!b) return; add(id, kind, b); setBody(''); void bina({ who: SEATS[seat].name, kind, body: b.slice(0, 600) }) }
+  const bina = async (fresh?: { who: string; kind: 'note' | 'question'; body: string }) => {
+    if (!text || busy) return
     setBusy(true); setErr('')
     try {
-      const out = await askBina({ label: label(p, n), title: title(p, n), text: plain(text.join('\n')).slice(0, 9000), notes: talk.filter((x) => x.kind !== 'ai').slice(-8).map((x) => ({ who: SEATS[x.seat].name, kind: x.kind, body: x.body.slice(0, 600) })) })
+      const out = await askBina({ label: label(p, n), title: title(p, n), text: plain(text.join('\n')).slice(0, 9000), notes: [...talk.filter((x) => x.kind !== 'ai' && x.body !== fresh?.body).slice(-8).map((x) => ({ who: SEATS[x.seat].name, kind: x.kind, body: x.body.slice(0, 600) as string })), ...(fresh ? [fresh] : [])].slice(-8) })
       // Literal check: the quote stays only if its words appear, in order, in the chapter itself.
       const norm = (x: string) => plain(x).replace(/[״"׳'.,:;!?()[\]–-]/g, ' ').replace(/\s+/g, ' ').trim()
       const hay = norm(text.join(' ')), w = norm(out.quote || '').split(' ')
       let found = ''
       for (const [x, y] of [[0, 0], [1, 0], [0, 1], [1, 1]]) { const c = w.slice(x, w.length - y).join(' '); if (w.length - x - y >= 4 && hay.includes(c)) { found = c; break } }
       add(id, 'ai', JSON.stringify({ ...out, quote: found, dropped: !!out.quote && !found }), 'bina')
-    } catch (e) { setErr(`הבינה לא ענתה עכשיו (${(e as Error).message}). מה שכתבתן נשמר.`) } finally { setBusy(false) }
+    } catch (e) { setErr(`הבינה לא ענתה עכשיו (${(e as Error).message}). מה שכתבת נשמר.`) } finally { setBusy(false) }
   }
   return (
     <div className="table">
-      <div className="seats" aria-label="שלושה ליד השולחן">
-        {(['anat', 'roni', 'bina'] as Seat[]).map((s) => <span key={s} className={`chair ${s}${seat === s ? ' me' : ''}`}><i>{SEATS[s].mark}</i>{SEATS[s].name}<b className="num">{talk.filter((x) => x.seat === s).length}</b></span>)}
+      <div className="seats" aria-label="שתיים ליד השולחן">
+        {(['anat', 'bina'] as Seat[]).map((s) => <span key={s} className={`chair ${s}${seat === s ? ' me' : ''}`}><i>{SEATS[s].mark}</i>{SEATS[s].name}<b className="num">{talk.filter((x) => x.seat === s).length}</b></span>)}
       </div>
       {ch && <p className="q"><b>שאלה לשולחן.</b> {ch.q}</p>}
       <ul className="talk">
-        {talk.length === 0 && <li className="empty">עוד לא נאמר כאן דבר. המילה הראשונה שלך.</li>}
+        {talk.length === 0 && <li className="empty">עוד לא נאמר כאן דבר. כתבי מילה, והבינה תענה מתוך הפרק.</li>}
         {talk.map((x) => (
           <li key={x.id} className={`say ${x.seat} ${x.kind}`}>
             <i className="mark">{SEATS[x.seat].mark}</i>
@@ -109,7 +108,7 @@ function Table({ id, p, n, notes, seat, text }: { id: string; p: PartId; n: numb
         <button className="press btn is-on" onClick={() => send('note')} disabled={!body.trim()}>לומר</button>
         <button className="press btn" onClick={() => send('question')} disabled={!body.trim()}>לשאול</button>
         <span className="grow" />
-        <button className="press btn bina" onClick={bina} disabled={busy || !text}>{busy ? 'הבינה חושבת' : 'הבינה מצטרפת'}</button>
+        <button className="press btn bina" onClick={() => bina()} disabled={busy || !text}>{busy ? 'הבינה חושבת' : talk.length ? 'עוד קריאה של הבינה' : 'שהבינה תפתח'}</button>
       </div>
       {err && <p className="problem">{err}</p>}
     </div>

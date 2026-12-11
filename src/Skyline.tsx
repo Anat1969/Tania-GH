@@ -1,5 +1,5 @@
-// The small city (Tanya, chapter 9: "the body is called a small city"). Every chapter is a house.
-// Height is the real length of the chapter. A lit window says it was learned; a flame says it was lived.
+// "The candle of God is the soul of man" (Proverbs 20:27, quoted in the Tanya). Every chapter is a candle.
+// Height is the real length of the chapter. A small blue flame says it was learned; a full amber flame says it was lived.
 import { PARTS, GATES, heNum, type PartId } from './data/book'
 import { INDEX, href, key, label, title } from './lib'
 import { has, type Note } from './cloud'
@@ -27,7 +27,7 @@ export function Skyline({ notes, parts, heat, current, showcase, onPick }: Props
             <div className="houses">
               {Array.from({ length: g.to - g.from + 1 }, (_, i) => {
                 const n = g.from + i, id = key(p.id, n), x = INDEX[p.id][n - 1]
-                const h = 22 + 78 * Math.sqrt(x.w / MAXW)
+                const h = 20 + 80 * Math.sqrt(x.w / MAXW)
                 const lived = has(notes, id, 'lived'), learned = has(notes, id, 'learned')
                 const s = heat ? heat(p.id, n) : null
                 const cls = heat ? (s === null ? 'off' : s < 0 ? 'ref' : 'heat') : lived ? 'lived' : learned ? 'learned' : showcase ? (beacon && p.id === 'la' && n === 1 ? 'demo beacon' : 'demo') : ''
