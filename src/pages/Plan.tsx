@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Check, TopicCheck } from '../Check'
 import { Icon } from '../Icon'
 import { DAYS, TOTAL, fmtDate, href, label, title, key } from '../lib'
 import { add, has, useCloud } from '../cloud'
@@ -37,7 +38,7 @@ export function Plan() {
             const done = s.slots.filter((x) => has(notes, key(x.p, x.n), 'learned')).length
             return (
               <button key={s.name} className={`grow-row press${i === open ? ' is-open' : ''}`} onClick={() => setSel(i)} aria-pressed={i === open} style={{ ['--g' as string]: s.hue }}>
-                <span className="gname"><b><Icon name={s.ico} size={14} />{s.name}</b><small>{s.line}</small></span>
+                <span className="gname"><b><Icon name={s.ico} size={14} />{s.name}<TopicCheck ids={s.slots.map((x) => key(x.p, x.n))} notes={notes} /></b><small>{s.line}</small></span>
                 <span className="track">
                   <i className="bar" style={{ insetInlineStart: pos(s.from), width: `calc(${((s.to.getTime() - s.from.getTime()) / span) * 100}% + 6px)` }}><em style={{ width: `${(done / s.slots.length) * 100}%` }} /></i>
                   <i className="tb" style={{ insetInlineStart: pos(s.table) }} title={`התוועדות, מוצאי שבת ${fmtDate(s.table)}`} />
@@ -56,7 +57,7 @@ export function Plan() {
               const isT = x.p === t.p && x.n === t.n
               return <li key={x.p + x.n} className={`${isT ? 'today' : ''}${has(notes, key(x.p, x.n), 'lived') ? ' lived' : has(notes, key(x.p, x.n), 'learned') ? ' learned' : ''}`}>
                 <span className="num">{fmtDate(x.date).slice(0, 5)}</span><span className="dow">{DAYS[x.date.getDay()]}</span>
-                <a href={href(x.p, x.n)}><b>{label(x.p, x.n)}</b> {title(x.p, x.n)}</a>
+                <a href={href(x.p, x.n)}><b>{label(x.p, x.n)}</b> {title(x.p, x.n)}</a><Check id={key(x.p, x.n)} notes={notes} />
               </li>
             })}
             <li className="tableday"><span className="num">{fmtDate(segs[open].table).slice(0, 5)}</span><span className="dow">מוצ"ש</span><span><b>התוועדות.</b> מה נדלק בנו בשער הזה</span></li>

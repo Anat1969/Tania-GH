@@ -155,12 +155,13 @@ function Links({ p, n }: { p: PartId; n: number }) {
 
 export function Rel({ l }: { l: Link }) {
   const [open, setOpen] = useState(false)
+  const { notes } = useCloud()
   const text = useChapter(l.p, l.n)
   const e = open && Array.isArray(text) && l.shared[0] ? findEvidence(text, l.shared[0]) : null
   return (
     <li className={l.explicit ? 'explicit' : 'computed'}>
       <a href={href(l.p, l.n)}><b>{label(l.p, l.n)}</b> {title(l.p, l.n)}</a>
-      <span className="meta">{l.explicit ? 'הפניה מפורשת · ' : ''}{l.shared.map((c) => c.name).join(' · ')}</span>
+      <span className="meta">{has(notes, key(l.p, l.n), 'lived') ? 'נחווה · ' : has(notes, key(l.p, l.n), 'learned') ? 'נלמד · ' : ''}{l.explicit ? 'הפניה מפורשת · ' : ''}{l.shared.map((c) => c.name).join(' · ')}</span>
       {l.shared.length > 0 && <button className="press chip" aria-pressed={open} onClick={() => setOpen(!open)}>ראיה מהנוסח</button>}
       {open && (e ? <p className="src small">"{e.q}"</p> : <p className="hint">מחפש בנוסח</p>)}
     </li>

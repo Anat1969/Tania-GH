@@ -1,6 +1,7 @@
 // "The candle of God is the soul of man" (Proverbs 20:27, quoted in the Tanya). Every chapter is a candle.
 // Height is the real length of the chapter. A small blue flame says it was learned; a full amber flame says it was lived.
 import { PARTS, GATES, heNum, type PartId } from './data/book'
+import { TopicCheck } from './Check'
 import { INDEX, href, key, label, title } from './lib'
 import { has, type Note } from './cloud'
 import { Icon } from './Icon'
@@ -43,7 +44,7 @@ export function Skyline({ notes, parts, heat, current, showcase, onPick }: Props
                 )
               })}
             </div>
-            {!showcase && <div className="qname"><Icon name={g.ico} size={14} />{g.name}</div>}
+            {!showcase && <div className="qname"><Icon name={g.ico} size={14} />{g.name}<TopicCheck ids={Array.from({ length: g.to - g.from + 1 }, (_, i) => key(p.id, g.from + i))} notes={notes} /></div>}
           </div>
         ))
       })}

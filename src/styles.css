@@ -177,6 +177,13 @@ textarea.field { resize: vertical; display: block; }
 .rel a { text-decoration: none; } .rel a:hover { text-decoration: underline; }
 .rel.wide { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 4px 20px; }
 
+/* וי קטן ושקוף: חיוור = עוד לא, תכלת = נלמד, ענבר = נחווה */
+.chk { font: inherit; border: 0; background: none; padding: 3px; margin-inline-start: 6px; cursor: pointer; color: var(--ink); opacity: .2; display: inline-grid; place-items: center; vertical-align: middle; transition: opacity .15s, color .15s, transform .15s; }
+.chk:hover { opacity: .6; transform: scale(1.15); } .chk:focus-visible { outline: 2px solid var(--tchelet); opacity: .7; }
+.chk.learned { color: var(--tchelet); opacity: .6; } .chk.lived { color: var(--flame); opacity: .9; }
+.chk.static { cursor: default; padding: 0; margin-inline-start: 4px; } .chk.static:hover { transform: none; } .chk.static:not(.learned):not(.lived) { opacity: .16; }
+.slots li.tableday { grid-template-columns: 3.4em 3.6em minmax(0, 1fr); }
+
 /* תוכנית */
 .gantt { display: grid; gap: 3px; }
 .grow-row { display: grid; grid-template-columns: minmax(120px, 15em) minmax(0, 1fr) 3.4em; gap: 12px; align-items: center; padding: 5px 8px; text-align: start; box-shadow: none; }
@@ -191,7 +198,7 @@ textarea.field { resize: vertical; display: block; }
 .axis { display: grid; grid-template-columns: minmax(120px, 15em) 1fr 3.4em; gap: 12px; padding: 4px 8px; font-size: 11px; color: var(--ink-mute); }
 .axis .ends { display: flex; justify-content: space-between; } .axis b { font-weight: 500; }
 .slots { list-style: none; margin: 0; padding: 0; }
-.slots li { display: grid; grid-template-columns: 3.4em 3.6em minmax(0, 1fr); gap: 8px; padding: 6px 8px; border-top: 1px solid var(--rule); font-size: 14px; align-items: baseline; border-inline-start: 3px solid transparent; }
+.slots li { display: grid; grid-template-columns: 3.4em 3.6em minmax(0, 1fr) auto; gap: 8px; padding: 6px 8px; border-top: 1px solid var(--rule); font-size: 14px; align-items: baseline; border-inline-start: 3px solid transparent; }
 .slots a { text-decoration: none; font-weight: 300; } .slots a:hover { text-decoration: underline; }
 .slots .dow { font-size: 12px; color: var(--ink-mute); }
 .slots li.learned { border-inline-start-color: var(--tchelet); } .slots li.lived { border-inline-start-color: var(--flame); }

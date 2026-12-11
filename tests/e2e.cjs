@@ -31,7 +31,11 @@ const ok = (c, m) => { if (!c) { console.error('נכשל:', m); process.exitCode
   ok(true, 'ראיה מהנוסח נפתחת'); await shot('perek-links')
 
   await p.goto(`${URL}/#/city`); await p.waitForSelector('.house.lived')
-  ok((await p.locator('.house.lived').count()) === 1, 'הנר בוער במפה'); await shot('city-lit')
+  ok((await p.locator('.house.lived').count()) === 1, 'הנר בוער במפה')
+  await p.locator('.house').nth(2).click(); await p.locator('.pickcard .chk').click()
+  ok((await p.locator('.house.lived').count()) === 2 && (await p.locator('.pickcard .chk.lived').count()) === 1, 'וי קטן מסמן פרק כנחווה')
+  await p.locator('.pickcard .chk').click()
+  ok((await p.locator('.house.lived').count()) === 1, 'לחיצה נוספת על הווי מבטלת'); await shot('city-lit')
   await p.selectOption('#lens', 'simcha'); await p.waitForTimeout(200)
   ok((await p.locator('.house.heat').count()) > 5 && (await p.locator('h1').innerText()).includes('שמחה'), 'עדשת מושג וכותרת מחושבת'); await shot('city-lens')
 

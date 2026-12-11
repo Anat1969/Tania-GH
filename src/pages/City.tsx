@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Check } from '../Check'
 import { Skyline } from '../Skyline'
 import { PARTS, GATES, LA, type PartId } from '../data/book'
 import { INDEX, ORDER, TOTAL, href, label, title } from '../lib'
@@ -47,7 +48,7 @@ export function City() {
       <section className="pickcard">
         <div>
           <div className="label">{PARTS.find((p) => p.id === pick.p)!.name}</div>
-          <h2><span className="ref">{label(pick.p, pick.n)}</span>{title(pick.p, pick.n)}</h2>
+          <h2><span className="ref">{label(pick.p, pick.n)}</span>{title(pick.p, pick.n)}<Check id={`${pick.p}:${pick.n}`} notes={notes} /></h2>
           {pick.p === 'la' && <p className="sum">{LA[pick.n - 1].s} <span className="tag interp">פרשנות</span></p>}
         </div>
         <div className="bars" aria-label="המושגים שחוזרים בפרק, לפי ספירה">
