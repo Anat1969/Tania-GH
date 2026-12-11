@@ -22,7 +22,7 @@ export function Skyline({ notes, parts, heat, current, showcase, onPick }: Props
   return (
     <div className={`sky${showcase ? ' showcase' : ''}`}>
       {list.map((p) => {
-        const groups = p.id === 'la' ? GATES.map((g) => ({ name: g.name.replace('שער ', ''), from: g.from, to: g.to, ico: g.ico, hue: g.hue })) : [{ name: p.name, from: 1, to: p.n, ico: p.ico, hue: p.hue }]
+        const groups = p.id === 'la' ? GATES.map((g) => ({ name: g.name.replace('שער ', '').replace('האהבה המסותרת', 'אהבה מסותרת'), from: g.from, to: g.to, ico: g.ico, hue: g.hue })) : [{ name: p.name, from: 1, to: p.n, ico: p.ico, hue: p.hue }]
         return groups.map((g) => (
           <div className="quarter" key={p.id + g.from} style={{ flexGrow: g.to - g.from + 1, ['--g' as string]: g.hue }}>
             <div className="houses">
