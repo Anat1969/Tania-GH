@@ -1,5 +1,5 @@
 import { createRoot } from 'react-dom/client'
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import './styles.css'
 import { useRoute } from './lib'
 import { pull, useCloud } from './cloud'
@@ -19,6 +19,11 @@ const TABS = [['open', 'פתיחה', 'open'], ['city', 'הנרות', 'candles'],
 function App() {
   const r = useRoute()
   const { cloud, seat } = useCloud()
+  const [offline, setOffline] = useState<'saving' | 'ready' | 'none'>('serviceWorker' in navigator ? 'saving' : 'none')
+  useEffect(() => {
+    if (!('serviceWorker' in navigator) || !import.meta.env.PROD) return
+    navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`).then(() => navigator.serviceWorker.ready).then(() => setOffline('ready')).catch(() => setOffline('none'))
+  }, [])
   const page = r[0] ?? ''
   useEffect(() => { void pull(); const t = setInterval(() => { if (!document.hidden) void pull() }, 45000); return () => clearInterval(t) }, [])
   useEffect(() => { window.scrollTo(0, 0) }, [r.join('/')])
@@ -42,6 +47,7 @@ function App() {
       </main>
       <footer className="foot">
         <span className={`sync ${cloud}`}>{cloud === 'ok' ? 'נשמר בענן' : cloud === 'loading' ? 'מתחבר לענן' : 'נשמר במכשיר, יישלח לענן בפתיחה הבאה'}</span>
+        <span className={`sync ${offline === 'ready' ? 'ok' : ''}`}>{offline === 'ready' ? 'הספר שמור במכשיר: אפשר ללמוד בלי רשת' : offline === 'saving' ? 'שומר את הספר במכשיר' : 'בלי רשת: לא זמין בדפדפן הזה'}</span>
         <span className="num">{__SHA__}</span>
       </footer>
     </>

@@ -36,6 +36,11 @@
 - `src/data/concepts.json`: 30 מושגים וצורות המילה שלהם. `scripts/build-index.mjs` סופר אותם ובונה את `index.json`.
 - Supabase `ktqmwpbzcnzkhjskqisy`: טבלה `tanya_notes`, קריאה פתוחה, כתיבה רק דרך `tanya_add` ו-`tanya_del`. פונקציית Edge `tanya-ai` (Gemini החינמי, Claude כגיבוי).
 
+## בלי רשת
+- `public/sw.js` שומר במכשיר את האפליקציה, חמשת קובצי הנוסח והגופנים. דפים: רשת קודם. כל השאר: עותק מהמכשיר, ורענון ברקע.
+- קובץ חדש ב-`public/` שצריך לעבוד בלי רשת נכנס לרשימה `BOOK` ב-`sw.js`.
+
 ## בדיקות
+- `node tests/offline.cjs` מול `vite preview`: פרק, נרות וכריכה נפתחים כשהרשת מנותקת.
 - `npm run build` מריץ אינדקס, אימות מילולי, טיפוסים ובנייה.
 - `node tests/e2e.cjs` מול `vite preview`: המסלול המרכזי, כולל כריכה חלופית כשהרכיב המשותף לא נטען.
