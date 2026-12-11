@@ -3,6 +3,7 @@ import { useEffect } from 'react'
 import './styles.css'
 import { useRoute } from './lib'
 import { pull, useCloud } from './cloud'
+import { Icon } from './Icon'
 import type { PartId } from './data/book'
 import { Cover } from './pages/Cover'
 import { Open } from './pages/Open'
@@ -13,7 +14,7 @@ import { Igrot } from './pages/Igrot'
 import { Sources } from './pages/Sources'
 
 declare const __SHA__: string
-const TABS = [['open', 'פתיחה'], ['city', 'הנרות'], ['plan', 'תוכנית'], ['igrot', 'אגרות'], ['sources', 'מקורות']]
+const TABS = [['open', 'פתיחה', 'open'], ['city', 'הנרות', 'candles'], ['plan', 'תוכנית', 'plan'], ['igrot', 'אגרות', 'igrot'], ['sources', 'מקורות', 'sources']]
 
 function App() {
   const r = useRoute()
@@ -30,7 +31,7 @@ function App() {
             לחיות תניא
           </a>
           <nav className="tabs" aria-label="ניווט">
-            {TABS.map(([id, name]) => <a key={id} className="tab" href={`#/${id}`} aria-current={page === id || (id === 'city' && page === 'p') ? 'page' : undefined}>{name}</a>)}
+            {TABS.map(([id, name, ico]) => <a key={id} className="tab" href={`#/${id}`} aria-current={page === id || (id === 'city' && page === 'p') ? 'page' : undefined}><Icon name={ico} />{name}</a>)}
           </nav>
           <ai-menu />
         </div>

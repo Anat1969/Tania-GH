@@ -30,16 +30,16 @@ export function schedule(cfg: PlanCfg): Slot[] {
   return out
 }
 
-export type Segment = { name: string; line: string; slots: Slot[]; from: Date; to: Date; table: Date }
+export type Segment = { name: string; line: string; ico: string; hue: string; slots: Slot[]; from: Date; to: Date; table: Date }
 export function segments(slots: Slot[]): Segment[] {
   const defs = [
-    ...GATES.map((g) => ({ name: g.name, line: g.line, f: (s: Slot) => s.p === 'la' && s.n >= g.from && s.n <= g.to })),
-    ...PARTS.filter((p) => p.id !== 'la').map((p) => ({ name: p.name, line: p.about, f: (s: Slot) => s.p === p.id })),
+    ...GATES.map((g) => ({ name: g.name, line: g.line, ico: g.ico, hue: g.hue, f: (s: Slot) => s.p === 'la' && s.n >= g.from && s.n <= g.to })),
+    ...PARTS.filter((p) => p.id !== 'la').map((p) => ({ name: p.name, line: p.about, ico: p.ico, hue: p.hue, f: (s: Slot) => s.p === p.id })),
   ]
   return defs.map((d) => {
     const ss = slots.filter(d.f), to = ss[ss.length - 1].date, table = new Date(to)
     while (table.getDay() !== 6) table.setDate(table.getDate() + 1) // the gathering: the Saturday night that closes the gate
-    return { name: d.name, line: d.line, slots: ss, from: ss[0].date, to, table }
+    return { name: d.name, line: d.line, ico: d.ico, hue: d.hue, slots: ss, from: ss[0].date, to, table }
   })
 }
 

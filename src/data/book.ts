@@ -5,22 +5,22 @@
 
 export type PartId = 'la' | 'sy' | 'it' | 'ik' | 'ka'
 
-export const PARTS: { id: PartId; name: string; short: string; n: number; unit: string; about: string }[] = [
-  { id: 'la', name: 'ליקוטי אמרים', short: 'ספר של בינונים', n: 53, unit: 'פרק', about: 'הדרך הארוכה והקצרה: מי אני, ומה העבודה שלי' },
-  { id: 'sy', name: 'שער הייחוד והאמונה', short: 'שער הייחוד', n: 12, unit: 'פרק', about: 'איך העולם מתהווה בכל רגע מדבר ה\'' },
-  { id: 'it', name: 'אגרת התשובה', short: 'התשובה', n: 12, unit: 'פרק', about: 'לשוב: מה נשבר, ואיך חוזרים בשמחה' },
-  { id: 'ik', name: 'אגרת הקודש', short: 'אגרת הקודש', n: 32, unit: 'אגרת', about: '32 מכתבים לחסידים: צדקה, אמונה ואהבת רעים' },
-  { id: 'ka', name: 'קונטרס אחרון', short: 'קונטרס אחרון', n: 9, unit: 'סימן', about: 'עיונים שמעמיקים פרקים בליקוטי אמרים' },
+export const PARTS: { id: PartId; name: string; short: string; n: number; unit: string; about: string; ico: string; hue: string }[] = [
+  { id: 'la', name: 'ליקוטי אמרים', short: 'ספר של בינונים', n: 53, unit: 'פרק', about: 'הדרך הארוכה והקצרה: מי אני, ומה העבודה שלי', ico: 'open', hue: '#14274E' },
+  { id: 'sy', name: 'שער הייחוד והאמונה', short: 'שער הייחוד', n: 12, unit: 'פרק', about: 'איך העולם מתהווה בכל רגע מדבר ה\'', ico: 'yichud', hue: '#4A5FC1' },
+  { id: 'it', name: 'אגרת התשובה', short: 'התשובה', n: 12, unit: 'פרק', about: 'לשוב: מה נשבר, ואיך חוזרים בשמחה', ico: 'teshuva', hue: '#5E8C31' },
+  { id: 'ik', name: 'אגרת הקודש', short: 'אגרת הקודש', n: 32, unit: 'אגרת', about: '32 מכתבים לחסידים: צדקה, אמונה ואהבת רעים', ico: 'igrot', hue: '#9C4F96' },
+  { id: 'ka', name: 'קונטרס אחרון', short: 'קונטרס אחרון', n: 9, unit: 'סימן', about: 'עיונים שמעמיקים פרקים בליקוטי אמרים', ico: 'kuntres', hue: '#5F6B7A' },
 ]
 
-export const GATES: { n: number; name: string; line: string; from: number; to: number }[] = [
-  { n: 1, name: 'שער הנפש', line: 'מי אני: שתי נפשות, שלושה לבושים', from: 1, to: 8 },
-  { n: 2, name: 'שער הבינוני', line: 'המלחמה על העיר הקטנה', from: 9, to: 17 },
-  { n: 3, name: 'שער האהבה המסותרת', line: 'קרוב אליך הדבר מאוד', from: 18, to: 25 },
-  { n: 4, name: 'שער הלב', line: 'מעצבות למרירות, וממנה לשמחה', from: 26, to: 34 },
-  { n: 5, name: 'שער המעשה', line: 'דירה בתחתונים, וכוונה כנשמה', from: 35, to: 40 },
-  { n: 6, name: 'שער היראה והאהבה', line: 'שתי כנפיים שמעלות את המעשה', from: 41, to: 50 },
-  { n: 7, name: 'שער השכינה', line: 'האור שבתוך הבית', from: 51, to: 53 },
+export const GATES: { n: number; name: string; line: string; from: number; to: number; ico: string; hue: string }[] = [
+  { n: 1, name: 'שער הנפש', line: 'מי אני: שתי נפשות, שלושה לבושים', from: 1, to: 8, ico: 'nefesh', hue: '#6B4FA0' },
+  { n: 2, name: 'שער הבינוני', line: 'המלחמה על העיר הקטנה', from: 9, to: 17, ico: 'beinoni', hue: '#B23A48' },
+  { n: 3, name: 'שער האהבה המסותרת', line: 'קרוב אליך הדבר מאוד', from: 18, to: 25, ico: 'hidden', hue: '#C2577A' },
+  { n: 4, name: 'שער הלב', line: 'מעצבות למרירות, וממנה לשמחה', from: 26, to: 34, ico: 'lev', hue: '#D14F3A' },
+  { n: 5, name: 'שער המעשה', line: 'דירה בתחתונים, וכוונה כנשמה', from: 35, to: 40, ico: 'maase', hue: '#2E7D5B' },
+  { n: 6, name: 'שער היראה והאהבה', line: 'שתי כנפיים שמעלות את המעשה', from: 41, to: 50, ico: 'wings', hue: '#1F8A9E' },
+  { n: 7, name: 'שער השכינה', line: 'האור שבתוך הבית', from: 51, to: 53, ico: 'shechina', hue: '#A6842C' },
 ]
 
 export type Chapter = { t: string; s: string; live: string; q: string; k: string[] }

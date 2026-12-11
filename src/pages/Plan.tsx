@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Icon } from '../Icon'
 import { DAYS, TOTAL, fmtDate, href, label, title, key } from '../lib'
 import { add, has, useCloud } from '../cloud'
 import { PACES, defaultPlan, getPlan, iso, day0, schedule, segments, today, type Pace } from '../plan'
@@ -35,8 +36,8 @@ export function Plan() {
           {segs.map((s, i) => {
             const done = s.slots.filter((x) => has(notes, key(x.p, x.n), 'learned')).length
             return (
-              <button key={s.name} className={`grow-row press${i === open ? ' is-open' : ''}`} onClick={() => setSel(i)} aria-pressed={i === open}>
-                <span className="gname"><b>{s.name}</b><small>{s.line}</small></span>
+              <button key={s.name} className={`grow-row press${i === open ? ' is-open' : ''}`} onClick={() => setSel(i)} aria-pressed={i === open} style={{ ['--g' as string]: s.hue }}>
+                <span className="gname"><b><Icon name={s.ico} size={14} />{s.name}</b><small>{s.line}</small></span>
                 <span className="track">
                   <i className="bar" style={{ insetInlineStart: pos(s.from), width: `calc(${((s.to.getTime() - s.from.getTime()) / span) * 100}% + 6px)` }}><em style={{ width: `${(done / s.slots.length) * 100}%` }} /></i>
                   <i className="tb" style={{ insetInlineStart: pos(s.table) }} title={`התוועדות, מוצאי שבת ${fmtDate(s.table)}`} />
@@ -49,7 +50,7 @@ export function Plan() {
           <div className="axis"><span /><span className="ends"><b className="num">{fmtDate(slots[0].date)}</b><b className="num">{fmtDate(segs[segs.length - 1].table)}</b></span><span /></div>
         </section>
         <aside className="side">
-          <div className="label">{segs[open].name} · {segs[open].slots.length} יחידות</div>
+          <div className="label topic" style={{ ['--g' as string]: segs[open].hue }}><Icon name={segs[open].ico} size={14} />{segs[open].name} · {segs[open].slots.length} יחידות</div>
           <ul className="slots">
             {segs[open].slots.map((x) => {
               const isT = x.p === t.p && x.n === t.n

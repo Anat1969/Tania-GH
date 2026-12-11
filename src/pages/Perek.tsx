@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { PARTS, LA, gateOf, type PartId } from '../data/book'
+import { Icon } from '../Icon'
 import { INDEX, ORDER, href, key, label, plain, title, useChapter } from '../lib'
 import { add, askBina, del, has, useCloud, SEATS, type Note, type Seat } from '../cloud'
 import { evidence as findEvidence, pointedBy, related, topConcepts, vec, type Link } from '../connect'
@@ -28,7 +29,7 @@ function PerekIn({ p, n }: { p: PartId; n: number }) {
   return (
     <>
       <header className="head">
-        <div className="crumbs"><a href="#/city">הנרות</a> ‹ {P.name}{p === 'la' && <> ‹ {gateOf(n).name}</>}</div>
+        <div className="crumbs"><a href="#/city">הנרות</a> ‹ {P.name}<span className="topic" style={{ ['--g' as string]: (p === 'la' ? gateOf(n) : P).hue }}><Icon name={(p === 'la' ? gateOf(n) : P).ico} size={14} />{p === 'la' ? gateOf(n).name : P.short}</span></div>
         <h1><span className="ref">{label(p, n)}</span>{title(p, n)}{p !== 'la' && '…'}</h1>
         {ch ? <p className="sub">{ch.s} <span className="tag interp">פרשנות</span></p> : <p className="sub">הכותרת היא מילות הפתיחה של {P.unit === 'פרק' ? 'הפרק' : 'ה' + P.unit}. <span className="tag fact">מקור</span></p>}
         <div className="row marks">
