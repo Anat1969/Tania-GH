@@ -77,9 +77,12 @@ function Table({ id, p, n, notes, seat, text }: { id: string; p: PartId; n: numb
     setBusy(true); setErr('')
     try {
       const out = await askBina({ label: label(p, n), title: title(p, n), text: plain(text.join('\n')).slice(0, 9000), notes: talk.filter((x) => x.kind !== 'ai').slice(-8).map((x) => ({ who: SEATS[x.seat].name, kind: x.kind, body: x.body.slice(0, 600) })) })
-      const flat = plain(text.join(' '))
-      const ok = !!out.quote && flat.includes(plain(out.quote).replace(/^["״]+|["״.,:]+$/g, '').trim())
-      add(id, 'ai', JSON.stringify({ ...out, quote: ok ? out.quote : '', dropped: !!out.quote && !ok }), 'bina')
+      // Literal check: the quote stays only if its words appear, in order, in the chapter itself.
+      const norm = (x: string) => plain(x).replace(/[״"׳'.,:;!?()[\]–-]/g, ' ').replace(/\s+/g, ' ').trim()
+      const hay = norm(text.join(' ')), w = norm(out.quote || '').split(' ')
+      let found = ''
+      for (const [x, y] of [[0, 0], [1, 0], [0, 1], [1, 1]]) { const c = w.slice(x, w.length - y).join(' '); if (w.length - x - y >= 4 && hay.includes(c)) { found = c; break } }
+      add(id, 'ai', JSON.stringify({ ...out, quote: found, dropped: !!out.quote && !found }), 'bina')
     } catch (e) { setErr(`הבינה לא ענתה עכשיו (${(e as Error).message}). מה שכתבתן נשמר.`) } finally { setBusy(false) }
   }
   return (
