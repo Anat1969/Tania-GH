@@ -1,6 +1,6 @@
 import { LA } from '../data/book'
 import { TOTAL, WORDS, ORDER, href, label, title, heDate, key } from '../lib'
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { useCloud, add } from '../cloud'
 import COMM from '../data/commentary.json'
 import { Rich } from './Perek'
@@ -23,8 +23,15 @@ export function Open() {
   const plan = getPlan(notes)
   // The daily plan starts by itself on the first day the app is opened: a chapter a day, six days a week.
   useEffect(() => { if (!plan && cloud !== 'loading') add('plan', 'plan', JSON.stringify(defaultPlan())) }, [plan, cloud])
-  const next = current(notes), dayNo = next.at + 1
-  const tomorrow = ORDER.slice(next.at + 1).find((r) => !notes.some((x) => x.kind === 'learned' && x.ref === key(r.p, r.n)))
+  // "To the next idea": she may walk ahead (or back) by herself, today. The step is kept for this day only.
+  const base = current(notes), DAY = new Date().toDateString()
+  const [walk, setWalk] = useState<number | null>(() => { try { const w = JSON.parse(localStorage.getItem('tanya.walk') ?? 'null'); return w && w.day === DAY ? Number(w.at) : null } catch { return null } })
+  const at = walk !== null && walk >= 0 && walk < ORDER.length ? walk : base.at
+  const isRead = (r: { p: string; n: number }) => notes.some((x) => x.kind === 'learned' && x.ref === `${r.p}:${r.n}`)
+  const next = { ...ORDER[at], at, done: isRead(ORDER[at]) }, dayNo = at + 1
+  const go = (i: number) => { try { localStorage.setItem('tanya.walk', JSON.stringify({ day: DAY, at: i })) } catch { /* private mode */ } setWalk(i); window.scrollTo({ top: 0 }) }
+  const forward = () => { if (!next.done) add(key(next.p, next.n), 'learned'); go(at + 1) }
+  const tomorrow = ORDER[at + 1]
   const ch = next.p === 'la' ? LA[next.n - 1] : null
   const c = (COMM as Record<string, { lead: string; quote: string; day: string }>)[key(next.p, next.n)]
   const learned = new Set(notes.filter((n) => n.kind === 'learned').map((n) => n.ref)).size
@@ -43,7 +50,7 @@ export function Open() {
       </header>
       <div className="golden">
         <section className="today">
-          <div className="label">{next.done ? 'נקרא היום. מחר מחכה הפרק הבא' : 'הפרק של היום. הוא מחכה עד שתסמני שקראת'}</div>
+          <div className="label">{next.done ? 'נקרא. אפשר להמשיך לרעיון הבא, או לחכות למחר' : 'הרעיון של היום. הוא מחכה עד שתסמני שקראת'}</div>
           <h2><span className="ref">{label(next.p, next.n)}</span>{title(next.p, next.n)}<Check id={key(next.p, next.n)} notes={notes} /></h2>
           {c?.quote && <p className="src">"{c.quote}" <span className="tag fact">אומת בנוסח</span></p>}
           <p className="live"><b>לחיות היום.</b> {ch ? ch.live : c ? <Rich t={c.day} /> : 'לקרוא, ולבחור משפט אחד לקחת ליום.'} <span className="tag imag">הצעה</span></p>
@@ -51,7 +58,10 @@ export function Open() {
           <div className="row">
             <a className="press btn is-on" href={href(next.p, next.n)}>לפתוח את הפרק</a>
             <button className="press btn learned" aria-pressed={notes.some((x) => x.kind === 'learned' && x.ref === key(next.p, next.n))} onClick={() => add(key(next.p, next.n), 'learned')}>קראתי</button>
-            <a className="press btn" href="#/plan">לשנות קצב או תאריך</a>
+            {tomorrow && <button className="press btn" onClick={forward}>{next.done ? 'לרעיון הבא' : 'קראתי, לרעיון הבא'}</button>}
+            <span className="grow" />
+            {at > 0 && <button className="press chip" onClick={() => go(at - 1)}>לרעיון הקודם</button>}
+            <a className="press chip" href="#/plan">לתוכנית</a>
           </div>
           <ol className="moves">
             <li><b>ללמוד.</b> הנוסח המלא, עם משפט אחד שאומר על מה הפרק.</li>
