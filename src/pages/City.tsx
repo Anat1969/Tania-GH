@@ -5,14 +5,14 @@ import { PARTS, GATES, LA, type PartId } from '../data/book'
 import { INDEX, ORDER, TOTAL, href, label, title } from '../lib'
 import { useCloud } from '../cloud'
 import { CONCEPTS, topConcepts } from '../connect'
-import { getPlan, schedule, today, defaultPlan } from '../plan'
+import { current } from '../plan'
 
 const zones = [...GATES.map((g) => ({ name: g.name, f: (p: PartId, n: number) => p === 'la' && n >= g.from && n <= g.to })), ...PARTS.filter((p) => p.id !== 'la').map((p) => ({ name: p.name, f: (q: PartId) => q === p.id }))]
 
 export function City() {
   const { notes } = useCloud()
   const [lens, setLens] = useState('')
-  const [pick, setPick] = useState<{ p: PartId; n: number }>(() => today(schedule(getPlan(notes) ?? defaultPlan())))
+  const [pick, setPick] = useState<{ p: PartId; n: number }>(() => current(notes))
   const learned = new Set(notes.filter((n) => n.kind === 'learned').map((n) => n.ref)).size
   const lived = new Set(notes.filter((n) => n.kind === 'lived').map((n) => n.ref)).size
   const c = CONCEPTS.find((x) => x.id === lens)
@@ -40,7 +40,7 @@ export function City() {
           <option value="">מה למדנו וחיינו</option>
           {['נפש', 'עבודה', 'אלוקות'].map((g) => <optgroup key={g} label={g}>{CONCEPTS.filter((k) => k.g === g).map((k) => <option key={k.id} value={k.id}>{k.name}</option>)}</optgroup>)}
         </select>
-        {!c && <span className="legend"><i className="k learned" />נלמד<i className="k lived" />נחיה<i className="k here" />הנר שנבחר</span>}
+        {!c && <span className="legend"><i className="k learned" />נקרא<i className="k lived" />נחווה<i className="k here" />הנר שנבחר</span>}
       </div>
       <div className="city-wrap">
         <Skyline notes={notes} current={`${pick.p}:${pick.n}`} onPick={(p, n) => setPick({ p, n })} heat={c ? (p, n) => { const d = dens(p, n); return d ? 0.15 + 0.85 * (d / max) : null } : undefined} />

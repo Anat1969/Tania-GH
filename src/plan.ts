@@ -47,3 +47,14 @@ export function today(slots: Slot[]): Slot {
   const t = day0(iso(new Date())).getTime()
   return [...slots].reverse().find((s) => s.date.getTime() <= t) ?? slots[0]
 }
+
+// The plan waits for the learner: today's chapter is the first one not yet marked as read, whatever the date.
+// A chapter marked as read today stays on screen until tomorrow, so the day closes instead of jumping ahead.
+export function current(notes: Note[]): { p: PartId; n: number; done: boolean; at: number } {
+  const t = iso(new Date())
+  const read = (r: { p: PartId; n: number }) => notes.some((x) => x.kind === 'learned' && x.seat === 'anat' && x.ref === `${r.p}:${r.n}`)
+  const doneToday = [...notes].reverse().find((x) => x.kind === 'learned' && x.seat === 'anat' && iso(new Date(x.created_at)) === t)
+  const at = doneToday ? ORDER.findIndex((r) => `${r.p}:${r.n}` === doneToday.ref) : ORDER.findIndex((r) => !read(r))
+  const i = at < 0 ? ORDER.length - 1 : at
+  return { ...ORDER[i], done: !!doneToday || at < 0, at: i }
+}

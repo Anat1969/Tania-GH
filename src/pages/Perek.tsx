@@ -36,7 +36,7 @@ function PerekIn({ p, n }: { p: PartId; n: number }) {
         <h1><span className="ref">{label(p, n)}</span>{title(p, n)}{p !== 'la' && '…'}</h1>
         {ch ? <p className="sub">{ch.s} <span className="tag interp">פרשנות</span></p> : <p className="sub">הכותרת היא מילות הפתיחה של {P.unit === 'פרק' ? 'הפרק' : 'ה' + P.unit}. <span className="tag fact">מקור</span></p>}
         <div className="row marks">
-          <button className="press btn learned" aria-pressed={has(notes, id, 'learned', seat)} onClick={() => add(id, 'learned')}>למדתי</button>
+          <button className="press btn learned" aria-pressed={has(notes, id, 'learned', seat)} onClick={() => add(id, 'learned')}>קראתי</button>
           <button className="press btn lived" aria-pressed={has(notes, id, 'lived', seat)} onClick={() => add(id, 'lived')}>חייתי את זה</button>
           <button className="press chip tomobile" onClick={() => document.querySelector('.side')?.scrollIntoView({ behavior: 'smooth' })}>לשולחן</button>
           <span className="grow" />
@@ -180,7 +180,7 @@ export function Rel({ l }: { l: Link }) {
   return (
     <li className={l.explicit ? 'explicit' : 'computed'}>
       <a href={href(l.p, l.n)}><b>{label(l.p, l.n)}</b> {title(l.p, l.n)}</a>
-      <span className="meta">{has(notes, key(l.p, l.n), 'lived') ? 'נחווה · ' : has(notes, key(l.p, l.n), 'learned') ? 'נלמד · ' : ''}{l.explicit ? 'הפניה מפורשת · ' : ''}{l.shared.map((c) => c.name).join(' · ')}</span>
+      <span className="meta">{has(notes, key(l.p, l.n), 'lived') ? 'נחווה · ' : has(notes, key(l.p, l.n), 'learned') ? 'נקרא · ' : ''}{l.explicit ? 'הפניה מפורשת · ' : ''}{l.shared.map((c) => c.name).join(' · ')}</span>
       {l.shared.length > 0 && <button className="press chip" aria-pressed={open} onClick={() => setOpen(!open)}>ראיה מהנוסח</button>}
       {open && (e ? <p className="src small">"{e.q}"</p> : <p className="hint">מחפש בנוסח</p>)}
     </li>

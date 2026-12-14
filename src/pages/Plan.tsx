@@ -3,13 +3,13 @@ import { Check, TopicCheck } from '../Check'
 import { Icon } from '../Icon'
 import { DAYS, TOTAL, fmtDate, href, label, title, key } from '../lib'
 import { add, has, useCloud } from '../cloud'
-import { PACES, defaultPlan, getPlan, iso, day0, schedule, segments, today, type Pace } from '../plan'
+import { PACES, defaultPlan, getPlan, iso, day0, schedule, segments, current, type Pace } from '../plan'
 
 export function Plan() {
   const { notes } = useCloud()
   const saved = getPlan(notes)
   const cfg = saved ?? defaultPlan()
-  const slots = schedule(cfg), segs = segments(slots), t = today(slots)
+  const slots = schedule(cfg), segs = segments(slots), t = current(notes)
   const cur = segs.findIndex((s) => s.slots.some((x) => x.p === t.p && x.n === t.n))
   const [sel, setSel] = useState(-1)
   const open = sel < 0 ? cur : sel

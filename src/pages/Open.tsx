@@ -1,11 +1,11 @@
 import { LA } from '../data/book'
-import { TOTAL, WORDS, href, label, title, heDate, key } from '../lib'
+import { TOTAL, WORDS, ORDER, href, label, title, heDate, key } from '../lib'
 import { useEffect } from 'react'
 import { useCloud, add } from '../cloud'
 import COMM from '../data/commentary.json'
 import { Rich } from './Perek'
 import { Check } from '../Check'
-import { getPlan, schedule, today, defaultPlan, iso } from '../plan'
+import { getPlan, defaultPlan, current } from '../plan'
 import evidence from '../data/evidence.json'
 import { Skyline } from '../Skyline'
 
@@ -18,16 +18,13 @@ const MAP = [
   ['מקורות', '#/sources', 'אמון', 'מאיפה הנוסח, מה פרשנות, ואיך זה נבדק.'],
 ]
 
-const DAYS = ['יום ראשון', 'יום שני', 'יום שלישי', 'יום רביעי', 'יום חמישי', 'יום שישי', 'שבת']
-
 export function Open() {
   const { notes, cloud } = useCloud()
   const plan = getPlan(notes)
   // The daily plan starts by itself on the first day the app is opened: a chapter a day, six days a week.
   useEffect(() => { if (!plan && cloud !== 'loading') add('plan', 'plan', JSON.stringify(defaultPlan())) }, [plan, cloud])
-  const slots = schedule(plan ?? defaultPlan())
-  const next = today(slots), dayNo = slots.indexOf(next) + 1
-  const fresh = iso(next.date) === iso(new Date()), tomorrow = slots[dayNo]
+  const next = current(notes), dayNo = next.at + 1
+  const tomorrow = ORDER.slice(next.at + 1).find((r) => !notes.some((x) => x.kind === 'learned' && x.ref === key(r.p, r.n)))
   const ch = next.p === 'la' ? LA[next.n - 1] : null
   const c = (COMM as Record<string, { lead: string; quote: string; day: string }>)[key(next.p, next.n)]
   const learned = new Set(notes.filter((n) => n.kind === 'learned').map((n) => n.ref)).size
@@ -35,7 +32,7 @@ export function Open() {
   return (
     <>
       <header className="head">
-        <div className="label">{heDate(new Date())} · יום <b className="num">{dayNo}</b> מתוך <b className="num">{slots.length}</b> · התובנה של היום</div>
+        <div className="label">{heDate(new Date())} · יחידה <b className="num">{dayNo}</b> מתוך <b className="num">{TOTAL}</b> · התובנה של היום</div>
         <h1>{c ? <Rich t={c.lead} /> : <>לא לקרוא את התניא. <mark className="insight">לחיות אותו.</mark></>}</h1>
         {c && <p className="sub">מתוך {label(next.p, next.n)}. <span className="tag interp">פרשנות של מודל, לא מקור</span></p>}
         <div className="psi">
@@ -46,13 +43,14 @@ export function Open() {
       </header>
       <div className="golden">
         <section className="today">
-          <div className="label">{fresh ? 'הפרק של היום' : 'היום אין פרק חדש. חוזרים אל הפרק האחרון'}</div>
+          <div className="label">{next.done ? 'נקרא היום. מחר מחכה הפרק הבא' : 'הפרק של היום. הוא מחכה עד שתסמני שקראת'}</div>
           <h2><span className="ref">{label(next.p, next.n)}</span>{title(next.p, next.n)}<Check id={key(next.p, next.n)} notes={notes} /></h2>
           {c?.quote && <p className="src">"{c.quote}" <span className="tag fact">אומת בנוסח</span></p>}
           <p className="live"><b>לחיות היום.</b> {ch ? ch.live : c ? <Rich t={c.day} /> : 'לקרוא, ולבחור משפט אחד לקחת ליום.'} <span className="tag imag">הצעה</span></p>
-          {tomorrow && <p className="hint">הפרק הבא, {DAYS[tomorrow.date.getDay()]} {String(tomorrow.date.getDate()).padStart(2, '0')}.{String(tomorrow.date.getMonth() + 1).padStart(2, '0')}: {label(tomorrow.p, tomorrow.n)}, {title(tomorrow.p, tomorrow.n)}</p>}
+          {tomorrow && <p className="hint">אחריו: {label(tomorrow.p, tomorrow.n)}, {title(tomorrow.p, tomorrow.n)}</p>}
           <div className="row">
             <a className="press btn is-on" href={href(next.p, next.n)}>לפתוח את הפרק</a>
+            <button className="press btn learned" aria-pressed={notes.some((x) => x.kind === 'learned' && x.ref === key(next.p, next.n))} onClick={() => add(key(next.p, next.n), 'learned')}>קראתי</button>
             <a className="press btn" href="#/plan">לשנות קצב או תאריך</a>
           </div>
           <ol className="moves">
@@ -66,7 +64,7 @@ export function Open() {
             <div><span className="num big">{TOTAL}</span><span>פרקים, אגרות וסימנים בחמישה חלקים</span></div>
             <div><span className="num big">{WORDS.toLocaleString('en-US')}</span><span>מילים בנוסח, לפי ספירה</span></div>
             <div><span className="num big">{ANCHORS}</span><span>ביטויים מהתקצירים שאומתו מילולית בנוסח</span></div>
-            <div><span className="num big"><em className="c-learned">{learned}</em> · <em className="c-lived">{lived}</em></span><span>נלמדו · נחיו</span></div>
+            <div><span className="num big"><em className="c-learned">{learned}</em> · <em className="c-lived">{lived}</em></span><span>נקראו · נחוו</span></div>
           </div>
           <div className="label">כל דף והתפקיד שלו</div>
           <ul className="pagemap">
