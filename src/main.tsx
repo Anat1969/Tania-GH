@@ -10,6 +10,7 @@ import { Open } from './pages/Open'
 import { City } from './pages/City'
 import { Perek } from './pages/Perek'
 import { Plan } from './pages/Plan'
+import { Gather } from './pages/Gather'
 import { Igrot } from './pages/Igrot'
 import { Sources } from './pages/Sources'
 
@@ -41,14 +42,14 @@ function App() {
             לחיות תניא
           </a>
           <nav className="tabs" aria-label="ניווט">
-            {TABS.map(([id, name, ico]) => <a key={id} className="tab" href={`#/${id}`} aria-current={page === id || (id === 'city' && page === 'p') ? 'page' : undefined}><Icon name={ico} />{name}</a>)}
+            {TABS.map(([id, name, ico]) => <a key={id} className="tab" href={`#/${id}`} aria-current={page === id || (id === 'city' && page === 'p') || (id === 'plan' && page === 'table') ? 'page' : undefined}><Icon name={ico} />{name}</a>)}
           </nav>
           <ai-menu />
         </div>
       </header>
       <main className={`page page-${page || 'cover'}`}>
         {page === '' ? <Cover /> : page === 'open' ? <Open /> : page === 'city' ? <City /> : page === 'p' ? <Perek p={(r[1] ?? 'la') as PartId} n={Number(r[2]) || 1} />
-          : page === 'plan' ? <Plan /> : page === 'igrot' ? <Igrot sel={r[1]} /> : page === 'sources' ? <Sources /> : <Open />}
+          : page === 'plan' ? <Plan /> : page === 'table' ? <Gather i={(Number(r[1]) || 1) - 1} /> : page === 'igrot' ? <Igrot sel={r[1]} /> : page === 'sources' ? <Sources /> : <Open />}
       </main>
       <footer className="foot">
         <span className={`sync ${cloud}`}>{cloud === 'ok' ? 'נשמר בענן' : cloud === 'loading' ? 'מתחבר לענן' : 'נשמר במכשיר, יישלח לענן בפתיחה הבאה'}</span>

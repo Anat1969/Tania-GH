@@ -188,6 +188,13 @@ textarea.field { resize: vertical; display: block; }
 .chk.static { cursor: default; padding: 0; margin-inline-start: 4px; } .chk.static:hover { transform: none; } .chk.static:not(.learned):not(.lived) { opacity: .16; }
 .slots li.tableday { grid-template-columns: minmax(0, 1fr); }
 
+/* התוועדות של תחנה */
+.thread ol { list-style: none; margin: 0 0 16px; padding: 0; display: grid; gap: 0; }
+.thread li { padding: 10px 12px; border-inline-start: 3px solid var(--g); border-bottom: 1px solid var(--rule); }
+.thread li a { text-decoration: none; font-size: 13px; color: var(--g); } .thread li p { font-size: 16px; font-weight: 300; }
+.gatherbar { padding: 10px 14px; background: color-mix(in srgb, var(--g) 12%, #fff); color: var(--ink); border-inline-start: 4px solid var(--g); font-size: 15px; display: block; }
+.slots li.tableday a { text-decoration: none; font-weight: 300; }
+
 /* תוכנית */
 .cells { display: flex; gap: 2px; min-width: 0; }
 .cells i { flex: 1 1 0; min-width: 3px; max-width: 26px; height: 14px; background: color-mix(in srgb, var(--g) 18%, #fff); }

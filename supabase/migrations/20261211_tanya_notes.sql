@@ -19,7 +19,7 @@ returns public.tanya_notes
 language plpgsql security definer set search_path = public as $$
 declare r public.tanya_notes;
 begin
-  if p_ref is null or not (p_ref ~ '^(la|sy|it|ik|ka):[0-9]{1,2}$' or p_ref in ('plan', 'letter')) then raise exception 'bad ref'; end if;
+  if p_ref is null or not (p_ref ~ '^(la|sy|it|ik|ka|st):[0-9]{1,2}$' or p_ref in ('plan', 'letter')) then raise exception 'bad ref'; end if;
   if p_seat is null or p_seat not in ('anat', 'bina') then raise exception 'bad seat'; end if;
   if p_kind is null or p_kind not in ('note', 'question', 'learned', 'lived', 'ai', 'plan', 'letter') then raise exception 'bad kind'; end if;
   if length(coalesce(p_body, '')) > 8000 then raise exception 'too long'; end if;

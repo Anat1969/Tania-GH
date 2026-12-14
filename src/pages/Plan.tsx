@@ -51,7 +51,7 @@ export function Plan() {
                 <a href={href(x.p, x.n)}><b>{label(x.p, x.n)}</b> {title(x.p, x.n)}</a>{isT && <span className="dow">{t.done ? 'נקרא היום' : 'הבא שלך'}</span>}<Check id={key(x.p, x.n)} notes={notes} />
               </li>
             })}
-            <li className="tableday"><span><b>התוועדות.</b> בסוף התחנה: מה נדלק בי כאן</span></li>
+            <li className="tableday"><a href={`#/table/${open + 1}`}><b>התוועדות.</b> בסוף התחנה: מה נדלק בי כאן</a></li>
           </ul>
         </aside>
       </div>

@@ -5,7 +5,7 @@ import { useCloud, add } from '../cloud'
 import COMM from '../data/commentary.json'
 import { Rich } from './Perek'
 import { Check } from '../Check'
-import { current } from '../plan'
+import { current, STATIONS } from '../plan'
 import evidence from '../data/evidence.json'
 import { Skyline } from '../Skyline'
 
@@ -29,6 +29,8 @@ export function Open() {
   const go = (i: number) => { try { localStorage.setItem('tanya.walk', JSON.stringify({ day: DAY, at: i })) } catch { /* private mode */ } setWalk(i); window.scrollTo({ top: 0 }) }
   const forward = () => { if (!next.done) add(key(next.p, next.n), 'learned'); go(at + 1) }
   const tomorrow = ORDER[at + 1]
+  // A station whose chapters were all read, and whose gathering has not been held yet.
+  const due = STATIONS.findIndex((s, i) => s.units.every(isRead) && !notes.some((x) => x.ref === `st:${i + 1}`))
   const ch = next.p === 'la' ? LA[next.n - 1] : null
   const c = (COMM as Record<string, { lead: string; quote: string; day: string }>)[key(next.p, next.n)]
   const learned = new Set(notes.filter((n) => n.kind === 'learned').map((n) => n.ref)).size
@@ -60,6 +62,7 @@ export function Open() {
             {at > 0 && <button className="press chip" onClick={() => go(at - 1)}>לרעיון הקודם</button>}
             <a className="press chip" href="#/plan">לתוכנית</a>
           </div>
+          {due >= 0 && <a className="press gatherbar" href={`#/table/${due + 1}`} style={{ ['--g' as string]: STATIONS[due].hue }}><b>סיימת את {STATIONS[due].name}.</b> להתוועדות של התחנה</a>}
           <ol className="moves">
             <li><b>ללמוד.</b> הנוסח המלא, עם משפט אחד שאומר על מה הפרק.</li>
             <li><b>להתוועד.</b> את כותבת או שואלת, והבינה עונה מיד, רק מתוך נוסח הפרק.</li>

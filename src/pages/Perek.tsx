@@ -62,15 +62,15 @@ function PerekIn({ p, n }: { p: PartId; n: number }) {
             <button className="press chip" role="tab" aria-pressed={tab === 'table'} onClick={() => setTab('table')}>שולחן ההתוועדות</button>
             <button className="press chip" role="tab" aria-pressed={tab === 'links'} onClick={() => setTab('links')}>קשרים</button>
           </div>
-          {tab === 'table' ? <Table id={id} p={p} n={n} notes={notes.filter((x) => x.ref === id)} seat={seat} text={Array.isArray(text) ? text : null} /> : <Links p={p} n={n} />}
+          {tab === 'table' ? <Table id={id} name={label(p, n)} title={title(p, n)} q={ch?.q} notes={notes.filter((x) => x.ref === id)} seat={seat} text={Array.isArray(text) ? text : null} /> : <Links p={p} n={n} />}
         </aside>
       </div>
     </>
   )
 }
 
-function Table({ id, p, n, notes, seat, text }: { id: string; p: PartId; n: number; notes: Note[]; seat: Seat; text: string[] | null }) {
-  const ch = p === 'la' ? LA[n - 1] : null
+// The table of two. Used under a chapter, and at the gathering that closes a station.
+export function Table({ id, name, title: ttl, q, notes, seat, text, empty }: { id: string; name: string; title: string; q?: string; notes: Note[]; seat: Seat; text: string[] | null; empty?: string }) {
   const [body, setBody] = useState('')
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
@@ -80,7 +80,7 @@ function Table({ id, p, n, notes, seat, text }: { id: string; p: PartId; n: numb
     if (!text || busy) return
     setBusy(true); setErr('')
     try {
-      const out = await askBina({ label: label(p, n), title: title(p, n), text: plain(text.join('\n')).slice(0, 9000), notes: [...talk.filter((x) => x.kind !== 'ai' && x.body !== fresh?.body).slice(-8).map((x) => ({ who: SEATS[x.seat].name, kind: x.kind, body: x.body.slice(0, 600) as string })), ...(fresh ? [fresh] : [])].slice(-8) })
+      const out = await askBina({ label: name, title: ttl, text: plain(text.join('\n')).slice(0, 9000), notes: [...talk.filter((x) => x.kind !== 'ai' && x.body !== fresh?.body).slice(-8).map((x) => ({ who: SEATS[x.seat].name, kind: x.kind, body: x.body.slice(0, 600) as string })), ...(fresh ? [fresh] : [])].slice(-8) })
       // Literal check: the quote stays only if its words appear, in order, in the chapter itself.
       const norm = (x: string) => plain(x).replace(/[״"׳'.,:;!?()[\]–-]/g, ' ').replace(/\s+/g, ' ').trim()
       const hay = norm(text.join(' ')), w = norm(out.quote || '').split(' ')
@@ -94,9 +94,9 @@ function Table({ id, p, n, notes, seat, text }: { id: string; p: PartId; n: numb
       <div className="seats" aria-label="שתיים ליד השולחן">
         {(['anat', 'bina'] as Seat[]).map((s) => <span key={s} className={`chair ${s}${seat === s ? ' me' : ''}`}><i>{SEATS[s].mark}</i>{SEATS[s].name}<b className="num">{talk.filter((x) => x.seat === s).length}</b></span>)}
       </div>
-      {ch && <p className="q"><b>שאלה לשולחן.</b> {ch.q}</p>}
+      {q && <p className="q"><b>שאלה לשולחן.</b> {q}</p>}
       <ul className="talk">
-        {talk.length === 0 && <li className="empty">עוד לא נאמר כאן דבר. כתבי מילה, והבינה תענה מתוך הפרק.</li>}
+        {talk.length === 0 && <li className="empty">{empty ?? 'עוד לא נאמר כאן דבר. כתבי מילה, והבינה תענה מתוך הפרק.'}</li>}
         {talk.map((x) => (
           <li key={x.id} className={`say ${x.seat} ${x.kind}`}>
             <i className="mark">{SEATS[x.seat].mark}</i>
@@ -108,7 +108,7 @@ function Table({ id, p, n, notes, seat, text }: { id: string; p: PartId; n: numb
           </li>
         ))}
       </ul>
-      <textarea className="field" rows={3} value={body} onChange={(e) => setBody(e.target.value)} placeholder={`${SEATS[seat].name}, מה הפרק אמר לך?`} aria-label="הדברים שלי לשולחן" />
+      <textarea className="field" rows={3} value={body} onChange={(e) => setBody(e.target.value)} placeholder={empty ? `${SEATS[seat].name}, מה נדלק בך כאן?` : `${SEATS[seat].name}, מה הפרק אמר לך?`} aria-label="הדברים שלי לשולחן" />
       <div className="row">
         <button className="press btn is-on" onClick={() => send('note')} disabled={!body.trim()}>לומר</button>
         <button className="press btn" onClick={() => send('question')} disabled={!body.trim()}>לשאול</button>
