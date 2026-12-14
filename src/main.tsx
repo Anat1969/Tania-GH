@@ -24,6 +24,11 @@ function App() {
     if (!('serviceWorker' in navigator) || !import.meta.env.PROD) return
     navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`).then(() => navigator.serviceWorker.ready).then(() => setOffline('ready')).catch(() => setOffline('none'))
   }, [])
+  // The first opening of each day lands on today's insight. Later the same day the logo leads to the cover as usual.
+  useEffect(() => {
+    const d = new Date().toDateString()
+    try { if (localStorage.getItem('tanya.day') !== d) { localStorage.setItem('tanya.day', d); if (!window.location.hash.replace(/^#\/?/, '')) window.location.hash = '#/open' } } catch { /* private mode */ }
+  }, [])
   const page = r[0] ?? ''
   useEffect(() => { void pull(); const t = setInterval(() => { if (!document.hidden) void pull() }, 45000); return () => clearInterval(t) }, [])
   useEffect(() => { window.scrollTo(0, 0) }, [r.join('/')])

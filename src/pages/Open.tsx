@@ -1,7 +1,11 @@
 import { LA } from '../data/book'
 import { TOTAL, WORDS, href, label, title, heDate, key } from '../lib'
-import { useCloud, has, SEATS } from '../cloud'
-import { getPlan, schedule, today, defaultPlan } from '../plan'
+import { useEffect } from 'react'
+import { useCloud, add } from '../cloud'
+import COMM from '../data/commentary.json'
+import { Rich } from './Perek'
+import { Check } from '../Check'
+import { getPlan, schedule, today, defaultPlan, iso } from '../plan'
 import evidence from '../data/evidence.json'
 import { Skyline } from '../Skyline'
 
@@ -14,19 +18,26 @@ const MAP = [
   ['מקורות', '#/sources', 'אמון', 'מאיפה הנוסח, מה פרשנות, ואיך זה נבדק.'],
 ]
 
+const DAYS = ['יום ראשון', 'יום שני', 'יום שלישי', 'יום רביעי', 'יום חמישי', 'יום שישי', 'שבת']
+
 export function Open() {
-  const { notes, seat } = useCloud()
+  const { notes, cloud } = useCloud()
   const plan = getPlan(notes)
-  const t = today(schedule(plan ?? defaultPlan()))
-  const next = plan ? t : (() => { const i = LA.findIndex((_, i) => !has(notes, key('la', i + 1), 'learned', seat)); return { p: 'la' as const, n: i < 0 ? 1 : i + 1 } })()
+  // The daily plan starts by itself on the first day the app is opened: a chapter a day, six days a week.
+  useEffect(() => { if (!plan && cloud !== 'loading') add('plan', 'plan', JSON.stringify(defaultPlan())) }, [plan, cloud])
+  const slots = schedule(plan ?? defaultPlan())
+  const next = today(slots), dayNo = slots.indexOf(next) + 1
+  const fresh = iso(next.date) === iso(new Date()), tomorrow = slots[dayNo]
   const ch = next.p === 'la' ? LA[next.n - 1] : null
+  const c = (COMM as Record<string, { lead: string; quote: string; day: string }>)[key(next.p, next.n)]
   const learned = new Set(notes.filter((n) => n.kind === 'learned').map((n) => n.ref)).size
   const lived = new Set(notes.filter((n) => n.kind === 'lived').map((n) => n.ref)).size
   return (
     <>
       <header className="head">
-        <div className="label">{heDate(new Date())} · שלום {SEATS[seat].name}</div>
-        <h1>לא לקרוא את התניא. <mark className="insight">לגור בו.</mark></h1>
+        <div className="label">{heDate(new Date())} · יום <b className="num">{dayNo}</b> מתוך <b className="num">{slots.length}</b> · התובנה של היום</div>
+        <h1>{c ? <Rich t={c.lead} /> : <>לא לקרוא את התניא. <mark className="insight">לחיות אותו.</mark></>}</h1>
+        {c && <p className="sub">מתוך {label(next.p, next.n)}. <span className="tag interp">פרשנות של מודל, לא מקור</span></p>}
         <div className="psi">
           <p className="problem"><b>הבעיה.</b> לומדים פרק, מבינים אותו, ושוכחים עד מחר.</p>
           <p className="solution"><b>הפתרון.</b> כל פרק נסגר בשיחה של שתיים ובמעשה אחד קטן.</p>
@@ -35,13 +46,14 @@ export function Open() {
       </header>
       <div className="golden">
         <section className="today">
-          <div className="label">{plan ? 'הפרק של היום לפי התוכנית' : 'הפרק הבא שלך'}</div>
-          <h2><span className="ref">{label(next.p, next.n)}</span>{title(next.p, next.n)}</h2>
-          {ch && <p className="sum">{ch.s} <span className="tag interp">פרשנות</span></p>}
-          {ch && <p className="live"><b>לחיות היום.</b> {ch.live}</p>}
+          <div className="label">{fresh ? 'הפרק של היום' : 'היום אין פרק חדש. חוזרים אל הפרק האחרון'}</div>
+          <h2><span className="ref">{label(next.p, next.n)}</span>{title(next.p, next.n)}<Check id={key(next.p, next.n)} notes={notes} /></h2>
+          {c?.quote && <p className="src">"{c.quote}" <span className="tag fact">אומת בנוסח</span></p>}
+          <p className="live"><b>לחיות היום.</b> {ch ? ch.live : c ? <Rich t={c.day} /> : 'לקרוא, ולבחור משפט אחד לקחת ליום.'} <span className="tag imag">הצעה</span></p>
+          {tomorrow && <p className="hint">הפרק הבא, {DAYS[tomorrow.date.getDay()]} {String(tomorrow.date.getDate()).padStart(2, '0')}.{String(tomorrow.date.getMonth() + 1).padStart(2, '0')}: {label(tomorrow.p, tomorrow.n)}, {title(tomorrow.p, tomorrow.n)}</p>}
           <div className="row">
             <a className="press btn is-on" href={href(next.p, next.n)}>לפתוח את הפרק</a>
-            <a className="press btn" href="#/plan">{plan ? 'לתוכנית' : 'לבנות תוכנית'}</a>
+            <a className="press btn" href="#/plan">לשנות קצב או תאריך</a>
           </div>
           <ol className="moves">
             <li><b>ללמוד.</b> הנוסח המלא, עם משפט אחד שאומר על מה הפרק.</li>
