@@ -1,11 +1,11 @@
 import { LA } from '../data/book'
 import { TOTAL, WORDS, ORDER, href, label, title, heDate, key } from '../lib'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { useCloud, add } from '../cloud'
 import COMM from '../data/commentary.json'
 import { Rich } from './Perek'
 import { Check } from '../Check'
-import { getPlan, defaultPlan, current } from '../plan'
+import { current } from '../plan'
 import evidence from '../data/evidence.json'
 import { Skyline } from '../Skyline'
 
@@ -13,16 +13,13 @@ const ANCHORS = (evidence as unknown[][]).flat().length
 const MAP = [
   ['הנרות', '#/city', 'שכל', 'כל הספר במבט אחד: איזה נר דולק, איזה בוער, ואיפה מדובר על מה.'],
   ['פרק', '', 'שכל ולב', 'הנוסח, שולחן ההתוועדות שלך ושל הבינה, והמעשה של היום.'],
-  ['תוכנית', '#/plan', 'סדר', 'קצב, תאריכים, והתוועדות שסוגרת כל שער.'],
+  ['תוכנית', '#/plan', 'סדר', 'איפה את עומדת בכל שער, ומה הבא.'],
   ['אגרות', '#/igrot', 'גילוי', 'מאגרת אל הפרקים שהיא נשענת עליהם, עם ראיה מהטקסט.'],
   ['מקורות', '#/sources', 'אמון', 'מאיפה הנוסח, מה פרשנות, ואיך זה נבדק.'],
 ]
 
 export function Open() {
-  const { notes, cloud } = useCloud()
-  const plan = getPlan(notes)
-  // The daily plan starts by itself on the first day the app is opened: a chapter a day, six days a week.
-  useEffect(() => { if (!plan && cloud !== 'loading') add('plan', 'plan', JSON.stringify(defaultPlan())) }, [plan, cloud])
+  const { notes } = useCloud()
   // "To the next idea": she may walk ahead (or back) by herself, today. The step is kept for this day only.
   const base = current(notes), DAY = new Date().toDateString()
   const [walk, setWalk] = useState<number | null>(() => { try { const w = JSON.parse(localStorage.getItem('tanya.walk') ?? 'null'); return w && w.day === DAY ? Number(w.at) : null } catch { return null } })

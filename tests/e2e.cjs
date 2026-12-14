@@ -41,8 +41,8 @@ const ok = (c, m) => { if (!c) { console.error('נכשל:', m); process.exitCode
   await p.selectOption('#lens', 'simcha'); await p.waitForTimeout(200)
   ok((await p.locator('.house.heat').count()) > 5 && (await p.locator('h1').innerText()).includes('שמחה'), 'עדשת מושג וכותרת מחושבת'); await shot('city-lens')
 
-  await p.goto(`${URL}/#/plan`); await p.getByRole('button', { name: 'פרק ביום' }).click()
-  ok((await p.locator('.grow-row').count()) === 11 && (await p.locator('.label').first().innerText()).includes('נשמרה'), 'תוכנית נשמרת'); await shot('plan')
+  await p.goto(`${URL}/#/plan`); await p.waitForSelector('.grow-row')
+  ok((await p.locator('.grow-row').count()) === 11 && (await p.locator('.cells i.v').count()) === 1 && (await p.locator('h1').innerText()).includes('קראת 1 מתוך 118'), 'מפת התקדמות: 11 תחנות, וכותרת מחושבת'); await shot('plan')
 
   await p.goto(`${URL}/#/igrot/mine`)
   await p.getByLabel('לשון האגרת').fill('במענה למכתבו, בו כותב על דבר העצבות. ידוע המבואר בתניא פרק כ"ו שעצבות אינה עבודה, וצריך להיות בשמחה. וראה גם אגה"ק סי\' י"א בענין האמונה והבטחון, ובתניא פמ"א בענין היראה וקבלת עול.')
