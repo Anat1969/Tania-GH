@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { Mic } from '../Mic'
 import { Skyline } from '../Skyline'
 import { heNum, type PartId } from '../data/book'
 import { INDEX, href, label, title } from '../lib'
@@ -48,6 +49,7 @@ export function Igrot({ sel }: { sel?: string }) {
             <div className="label">אגרת, מכתב או קטע לימוד</div>
             <input className="field" value={name} onChange={(e) => setName(e.target.value)} placeholder="שם לאגרת, למשל: כרך י', אגרת ג'קעד" aria-label="שם האגרת" />
             <textarea className="field" rows={9} value={raw} onChange={(e) => setRaw(e.target.value)} placeholder="הדביקי כאן את לשון האגרת. הניתוח נעשה במכשיר, מיד." aria-label="לשון האגרת" />
+            <Mic onText={(t) => setRaw((b) => (b ? b.replace(/\s+$/, '') + ' ' : '') + t)} />
             <div className="row">
               <button className="press btn is-on" disabled={read.w < 8} onClick={() => { add('letter', 'letter', JSON.stringify({ name: name.trim() || raw.trim().split(/\s+/).slice(0, 5).join(' '), text: raw.slice(0, 7000) })); setName('') }}>לשמור בענן</button>
               <span className="hint"><b className="num">{read.w}</b> מילים · <b className="num">{read.refs.length}</b> הפניות מפורשות</span>

@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { PARTS, LA, gateOf, type PartId } from '../data/book'
 import { Icon } from '../Icon'
+import { Mic } from '../Mic'
 import COMM from '../data/commentary.json'
 
 type Comm = { lead: string; body: string; quote: string; hard: string; day: string; part: boolean }
@@ -109,6 +110,7 @@ export function Table({ id, name, title: ttl, q, notes, seat, text, empty }: { i
         ))}
       </ul>
       <textarea className="field" rows={3} value={body} onChange={(e) => setBody(e.target.value)} placeholder={empty ? `${SEATS[seat].name}, מה נדלק בך כאן?` : `${SEATS[seat].name}, מה הפרק אמר לך?`} aria-label="הדברים שלי לשולחן" />
+      <Mic onText={(t) => setBody((b) => (b ? b.replace(/\s+$/, '') + ' ' : '') + t)} />
       <div className="row">
         <button className="press btn is-on" onClick={() => send('note')} disabled={!body.trim()}>לומר</button>
         <button className="press btn" onClick={() => send('question')} disabled={!body.trim()}>לשאול</button>

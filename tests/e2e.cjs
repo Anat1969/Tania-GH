@@ -10,6 +10,8 @@ const ok = (c, m) => { if (!c) { console.error('נכשל:', m); process.exitCode
   await p.route('https://appofapp-gh.vercel.app/**', (r) => r.abort())
   if (process.env.OFFLINE_CLOUD) await p.route('https://*.supabase.co/**', (r) => r.abort())
   await p.route('**/functions/v1/tanya-ai', (r) => r.fulfill({ contentType: 'application/json', body: JSON.stringify({ insight: 'תשובת בדיקה', reply: 'תגובה', quote: '', question: '', practice: '', by: 'test' }) }))
+  // A stand-in for the browser's speech recognition, so dictation can be checked without a microphone.
+  await p.addInitScript(() => { window.SpeechRecognition = class { start() { setTimeout(() => { this.onresult({ resultIndex: 0, results: [Object.assign([{ transcript: 'נאמר בקול' }], { isFinal: true })] }); this.onend() }, 50) } stop() { this.onend() } } })
   const shot = async (n) => SHOTS && p.screenshot({ path: `${SHOTS}/${n}.png` })
 
   await p.goto(`${URL}/#/p/la/32`); await p.waitForSelector('p.src')
@@ -81,5 +83,15 @@ const ok = (c, m) => { if (!c) { console.error('נכשל:', m); process.exitCode
   ok((await p.locator('.say.anat').count()) >= 1 && (await p.locator('.say.bina').count()) === 1, 'הבינה עונה על התחנה כולה'); await shot('gather')
   await p.goto(`${URL}/#/open`); await p.waitForSelector('.today')
   ok((await p.locator('.gatherbar').count()) === 0, 'אחרי ההתוועדות ההזמנה נעלמת')
+  // Standing rule: wherever she is asked to write, she can also record.
+  for (const u of ['#/p/la/5', '#/table/2', '#/igrot/mine']) {
+    await p.goto(`${URL}/${u}`); await p.waitForSelector('textarea')
+    const n = await p.locator('textarea').count(), m = await p.locator('.micbtn').count()
+    ok(n > 0 && m === n, `הקלטה ליד כל שדה כתיבה: ${u}`)
+  }
+  await p.goto(`${URL}/#/p/la/5`); await p.waitForSelector('textarea')
+  await p.getByLabel('הדברים שלי לשולחן').fill('הקלדתי')
+  await p.locator('.micbtn').click(); await p.waitForTimeout(300)
+  ok((await p.getByLabel('הדברים שלי לשולחן').inputValue()) === 'הקלדתי נאמר בקול', 'התמלול מתווסף למה שכבר הוקלד')
   await b.close()
 })()
