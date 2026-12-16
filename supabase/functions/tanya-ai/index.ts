@@ -73,6 +73,7 @@ Deno.serve(async (req) => {
   const notes = (Array.isArray(b.notes) ? b.notes : []).slice(-8).map((x) => ({ who: s((x as Record<string, unknown>).who, 12), kind: s((x as Record<string, unknown>).kind, 10), body: s((x as Record<string, unknown>).body, 600) })).filter((x) => x.body)
 
   const commentary = b.mode === 'commentary'
+  const asked = !commentary && notes.length > 0 && notes[notes.length - 1].kind === 'question'
   const user = commentary ? `${label} בתניא (${title}). נוסח הפרק${text.length >= 9000 ? ' (תחילתו)' : ''}:
 <<<
 ${text}
@@ -88,12 +89,18 @@ ${text}
 >>>
 ${notes.length ? `מה שנאמר עד עכשיו ליד השולחן:\n${notes.map((x) => `<<<${x.who}${x.kind === 'question' ? ' שואלת' : ''}: ${x.body}>>>`).join('\n')}` : 'עוד לא נאמר דבר ליד השולחן.'}
 
+${asked ? `הדבר האחרון הוא שאלה של ענת. ענה עליה, ואל תחזיר לה שאלה.
 כתוב:
+- insight: התשובה לשאלה, במשפט אחד קצר וישיר.
+- reply: ההסבר לתשובה, 2 עד 3 משפטים, רק מתוך נוסח הפרק. אם הפרק לא עונה על השאלה, אמור זאת במפורש, ואמור מה הוא כן אומר שקרוב אליה.
+- quote: ציטוט מדויק מהנוסח שעליו התשובה נשענת.
+- question: מחרוזת ריקה.
+- practice: מחרוזת ריקה.` : `כתוב:
 - insight: מה הפרק מבקש מאדם, במשפט אחד קצר.
-- reply: ${notes.length ? 'תגובה למה שנאמר: לחזק מה שעולה מהפרק, ולהציע קריאה אחרת במה שלא. אם נשאלה שאלה, לענות עליה מתוך הפרק.' : 'נקודה אחת בפרק שקל לפספס בקריאה ראשונה.'}
+- reply: ${notes.length ? 'תגובה למה שענת אמרה: לחזק מה שעולה מהפרק, ולהציע קריאה אחרת במה שלא.' : 'נקודה אחת בפרק שקל לפספס בקריאה ראשונה.'}
 - quote: ציטוט מדויק מהנוסח שנושא את הנקודה.
 - question: שאלה פתוחה אחת לענת, שמחברת את הפרק ליום רגיל.
-- practice: מעשה אחד קטן שאפשר לעשות היום כדי לחיות את הפרק.`
+- practice: מעשה אחד קטן שאפשר לעשות היום כדי לחיות את הפרק.`}`
 
   const errors: string[] = []
   for (const [name, key, run] of [['gemini', Deno.env.get('GEMINI_API_KEY')?.trim(), viaGemini], ['claude', Deno.env.get('ANTHROPIC_API_KEY')?.trim(), viaClaude]] as const) {

@@ -87,7 +87,7 @@ export function Table({ id, name, title: ttl, q, notes, seat, text, empty }: { i
       const hay = norm(text.join(' ')), w = norm(out.quote || '').split(' ')
       let found = ''
       for (const [x, y] of [[0, 0], [1, 0], [0, 1], [1, 1]]) { const c = w.slice(x, w.length - y).join(' '); if (w.length - x - y >= 4 && hay.includes(c)) { found = c; break } }
-      add(id, 'ai', JSON.stringify({ ...out, quote: found, dropped: !!out.quote && !found }), 'bina')
+      add(id, 'ai', JSON.stringify({ ...out, quote: found, dropped: !!out.quote && !found, ans: fresh?.kind === 'question' ? '1' : '' }), 'bina')
     } catch (e) { setErr(`הבינה לא ענתה עכשיו (${(e as Error).message}). מה שכתבת נשמר.`) } finally { setBusy(false) }
   }
   return (
@@ -117,6 +117,7 @@ export function Table({ id, name, title: ttl, q, notes, seat, text, empty }: { i
         <span className="grow" />
         <button className="press btn bina" onClick={() => bina()} disabled={busy || !text}>{busy ? 'הבינה חושבת' : talk.length ? 'עוד קריאה של הבינה' : 'שהבינה תפתח'}</button>
       </div>
+      <p className="hint"><b>לומר:</b> הבינה מגיבה למה שכתבת, ומחזירה לך שאלה ומעשה. <b>לשאול:</b> הבינה עונה על השאלה שלך מתוך הפרק, בלי שאלה חזרה.</p>
       {err && <p className="problem">{err}</p>}
     </div>
   )
@@ -141,7 +142,7 @@ function Ai({ body }: { body: string }) {
   const o = useMemo(() => { try { return JSON.parse(body) as Record<string, string> } catch { return { insight: body } as Record<string, string> } }, [body])
   return (
     <div className="ai">
-      {o.insight && <p className="lead"><Rich t={o.insight} /></p>}
+      {o.insight && <p className="lead">{o.ans && <b>תשובה. </b>}<Rich t={o.insight} /></p>}
       {o.reply && <p><Rich t={o.reply} /></p>}
       {o.quote && <p className="src small">"{o.quote}" <span className="tag fact">אומת בנוסח</span></p>}
       {o.dropped && <p className="hint">הבינה הביאה ציטוט שלא נמצא בנוסח, והוא הוסר.</p>}
